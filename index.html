@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bunny Bills — админка партнёрской программы (прототип)</title>
+<style>
+:root{
+  --bg:#f6f2ee;--card:#fff;--ink:#1f1a1c;--muted:#6b6266;--faint:#958a8f;--line:#e8dfd9;
+  --side:#221a1e;--side2:#2b2126;--side-ink:#e9dfe3;--accent:#a5532f;--accent-d:#8a4426;--accent-soft:#f7e9e1;--track:#efd9cc;
+  --wine:#6e2039;--good:#1d7a3e;--good-bg:#e4f3e9;--warn:#8a5d00;--warn-bg:#fdf1d3;--bad:#b3261e;--bad-bg:#fbe7e5;
+  --info:#2a5bd6;--info-bg:#e8eefc;--radius:10px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a.lnk{color:var(--ink);text-decoration:none;border-bottom:1px solid #d9cbc3;cursor:pointer}
+a.lnk:hover{color:var(--accent);border-color:var(--accent)}
+.topbar{height:52px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--side);color:#fff;position:sticky;top:0;z-index:30}
+.logo{font-weight:800;letter-spacing:.08em;font-size:13px;color:#f0c9b5;line-height:1.2}
+.logo small{display:block;font-weight:500;letter-spacing:0;color:#bfaeb5;font-size:11px}
+.seg{display:inline-flex;background:#ffffff17;border-radius:8px;padding:3px}
+.seg button{border:0;background:transparent;color:#d9ccd2;padding:5px 12px;border-radius:6px;font-size:13px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600}
+.sp{flex:1}
+.proto{font-size:11px;padding:3px 9px;border-radius:999px;background:#ffffff1f;color:#f3d9cc;white-space:nowrap}
+.tb-btn{border:1px solid #ffffff33;background:transparent;color:#eee;border-radius:7px;padding:5px 10px;font-size:12px;white-space:nowrap}
+.tb-check{font-size:12px;color:#d9ccd2;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 52px)}
+.side{background:var(--side2);padding:12px 10px;position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto}
+.side a{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--side-ink);text-decoration:none;padding:8px 10px;border-radius:7px;margin-bottom:2px;cursor:pointer;font-size:13.5px}
+.side a:hover{background:#ffffff12}
+.side a.on{background:var(--accent);color:#fff}
+.side .cnt{background:#ffffff26;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:600}
+.side .sec{color:#8f7f87;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:16px 10px 6px}
+main{padding:24px 28px 80px;min-width:0}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:20px;margin:2px 0 8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+.tile .lbl{color:var(--muted);font-size:12.5px}
+.tile .val{font-size:24px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .delta{font-size:12px;margin-top:2px;color:var(--muted)}
+.up{color:var(--good)!important}.down{color:var(--bad)!important}.muted{color:var(--muted)}.faint{color:var(--faint)}
+.small{font-size:12.5px}
+.tw{border:1px solid var(--line);border-radius:var(--radius);overflow:auto;background:var(--card)}
+table.t{width:100%;border-collapse:collapse}
+.t th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fbf8f6}
+.t td{padding:9px 12px;border-bottom:1px solid #f1ebe7;vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t tr.click{cursor:pointer}.t tr.click:hover td{background:#fbf5f1}
+.t tfoot td{font-weight:650;background:#fbf8f6;border-top:1px solid var(--line)}
+.num{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.nowrap{white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.info{background:var(--info-bg);color:var(--info)}
+.pill.neutral{background:#f0ebe8;color:#5d5459}
+.medal{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.medal i{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px #0000002a}
+.medal.copper i{background:radial-gradient(circle at 35% 35%,#f2b994,#a5532f)}
+.medal.silver i{background:radial-gradient(circle at 35% 35%,#f4f5f6,#8d9399)}
+.medal.gold i{background:radial-gradient(circle at 35% 35%,#ffe7a0,#b88a12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .c{opacity:.6;margin-left:3px}
+.search{border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:220px;background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:#cdbfb7}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-d)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.block{display:block;width:100%;padding:12px;font-size:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.mt{margin-top:14px}.mt2{margin-top:22px}
+.qb{display:inline-block;font-size:10.5px;font-weight:700;color:#7a5200;background:#fdf1d3;border:1px solid #efd58a;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px;cursor:help;line-height:16px}
+body.hide-q .qb,body.hide-q .qnote{display:none!important}
+.qnote{background:#fffaf0;border:1px dashed #e9cd83;color:#6d5310;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:10px 0}
+.warnbox{background:var(--bad-bg);color:#7d1b15;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:10px 0}
+.okbox{background:var(--good-bg);color:#14542b;border-radius:10px;padding:12px;margin:10px 0}
+#tip{position:fixed;z-index:100;pointer-events:none;background:#1f1a1c;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;max-width:300px;display:none;box-shadow:0 4px 14px #0003}
+.drawer-bg{position:fixed;inset:0;background:#1f1a1c55;z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(660px,100vw);background:var(--bg);z-index:41;overflow:auto;box-shadow:-10px 0 30px #0002;padding:20px 22px 40px}
+.drawer .x{position:absolute;top:14px;right:14px;border:0;background:#0000000f;width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1}
+.modal-bg{position:fixed;inset:0;background:#1f1a1c66;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:470px;width:100%;padding:20px;box-shadow:0 20px 50px #0004;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:12.5px;color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 14px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px))}
+.toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px #0002;font-size:13px;animation:tin .2s ease}
+.toast.good{border-left-color:var(--good)}.toast.bad{border-left-color:var(--bad)}
+.toast .tmsg{white-space:pre-line;color:var(--muted);margin-top:4px;font-size:12.5px;max-height:130px;overflow:hidden}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.5px;margin:12px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.sect{margin:22px 0 8px;font-size:15px;font-weight:650}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:10px 12px;white-space:pre-line;max-width:460px;font-size:13.5px}
+.feed{display:flex;flex-direction:column;gap:12px}
+.feed .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1ebe7}
+.list li:last-child{border-bottom:0}
+.meter{height:8px;background:var(--track);border-radius:999px;overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .b:hover .bar{fill:var(--accent-d)}
+.chart .grid line{stroke:#efe7e2}
+.chart text{fill:#8b8186;font-size:10px}
+details.tbl summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.rank{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#f0ebe8;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-right:8px}
+.rank.r1{background:#f6e3a6}.rank.r2{background:#e4e6e8}.rank.r3{background:#f1d2bf}
+/* Смена */
+.shift-wrap{display:flex;justify-content:center;gap:24px;padding:20px;align-items:flex-start}
+.shift{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 92px);min-height:600px;box-shadow:0 12px 40px #0000001f}
+.shift-top{background:var(--wine);color:#fff;padding:14px 16px}
+.shift-top b{display:block;font-size:16px}
+.shift-top span{font-size:12px;opacity:.85}
+.shift-body{flex:1;overflow:auto;padding:14px;background:var(--bg)}
+.shift-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#fff}
+.shift-tabs button{border:0;background:#fff;padding:11px 4px 13px;font-size:13px;color:var(--muted);position:relative}
+.shift-tabs button.on{color:var(--accent);font-weight:700}
+.shift-tabs .cnt{background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:4px}
+.shift-side{max-width:320px;position:sticky;top:72px}
+.codein{width:100%;font-size:28px;letter-spacing:.14em;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px;border:2px solid var(--line);border-radius:12px;text-transform:uppercase;background:#fff}
+.codein:focus{outline:none;border-color:var(--accent)}
+.guest{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fff}
+.segs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.segs button{border:0;background:#fff;padding:6px 12px;font-size:13px}
+.segs button.on{background:var(--ink);color:#fff}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.stepper button{border:0;background:#fff;width:38px;height:34px;font-size:18px}
+.stepper span{min-width:34px;text-align:center;font-weight:700;font-size:16px}
+.checkin{flex:1;min-width:120px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.summary{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:13px}
+.summary .big{font-size:22px;font-weight:700;color:var(--accent)}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.vcard .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:15px}
+.tcard{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.tcard:hover{border-color:#d6c6bd}
+.democodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.democodes button{border:1px dashed #cdbab0;background:#fff;border-radius:7px;padding:4px 8px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.chatlist .tcard b{display:block}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msg{max-width:82%;padding:8px 10px;border-radius:12px;font-size:13.5px;white-space:pre-line}
+.msg.p{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a{align-self:flex-end;background:#dcebff;border-bottom-right-radius:4px}
+.msg small{display:block;font-size:10.5px;color:var(--faint);text-align:right;margin-top:2px}
+.chatin{display:flex;gap:6px;margin-top:10px}
+.chatin input{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px 14px;background:#fff}
+.scan{width:220px;height:220px;margin:6px auto 4px;border-radius:16px;background:#111;position:relative;overflow:hidden}
+.scan:before{content:"";position:absolute;inset:26px;border:3px solid #ffffffaa;border-radius:12px}
+.scan i{position:absolute;left:26px;right:26px;height:2px;background:#ff5a5a;box-shadow:0 0 12px #ff5a5a;animation:sc 1.1s ease-in-out infinite alternate}
+@keyframes sc{from{top:30px}to{top:188px}}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:sticky;top:52px;height:auto;display:flex;overflow-x:auto;gap:2px;padding:6px;z-index:20}
+  .side .sec{display:none}.side a{white-space:nowrap;margin:0}
+  main{padding:16px 14px 80px}
+  .shift-side,.proto,.tb-check span,.logo small{display:none}
+  .shift-wrap{padding:0}
+  .shift{border-radius:0;height:calc(100vh - 52px);max-width:none;border:0;min-height:0}
+  .topbar{gap:8px;padding:0 10px}
+  .seg button{padding:5px 8px}
+}
+@media print{.topbar,.side,#toasts{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="drawer"></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<div id="tip"></div>
+<script>
+'use strict';
+/* ============ Утилиты времени (Иркутск, UTC+8, без перехода на летнее время) ============ */
+const H = 36e5, D = 864e5, MIN = 6e4, OFF = 8 * H;
+const now = () => Date.now();
+const irk = ts => new Date(ts + OFF);
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+const irkTs = (y, m, d, h = 0, mi = 0) => Date.UTC(y, m - 1, d, h, mi) - OFF;
+const dayStart = ts => Math.floor((ts + OFF) / D) * D - OFF;
+const shiftDay = ts => dayStart(ts - 6 * H); // ночь до 06:00 относится к предыдущему вечеру
+const monthKey = ts => { const d = irk(ts); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1); };
+const monthStart = mk => { const [y, m] = mk.split('-').map(Number); return irkTs(y, m, 1); };
+const monthEnd = mk => { const [y, m] = mk.split('-').map(Number); return irkTs(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1; };
+const prevMonth = mk => monthKey(monthStart(mk) - D);
+const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_PREP = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+const monthName = mk => MONTHS[+mk.split('-')[1] - 1] + ' ' + mk.split('-')[0];
+const fDate = ts => { const d = irk(ts); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); };
+const fDateY = ts => fDate(ts) + '.' + irk(ts).getUTCFullYear();
+const fTime = ts => { const d = irk(ts); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); };
+const fDT = ts => fDate(ts) + ' ' + fTime(ts);
+const fLong = ts => { const d = irk(ts); return d.getUTCDate() + ' ' + MONTHS_GEN[d.getUTCMonth()]; };
+const fRel = ts => {
+  const diff = Math.round((dayStart(ts) - dayStart(now())) / D), t = fTime(ts);
+  if (diff === 0) return 'сегодня, ' + t; if (diff === -1) return 'вчера, ' + t; if (diff === 1) return 'завтра, ' + t;
+  return fDate(ts) + ', ' + t;
+};
+const money = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const n1 = n % 10; if (n > 10 && n < 20) return c; if (n1 > 1 && n1 < 5) return b; if (n1 === 1) return a; return c; };
+const sum = (arr, f = x => x.amount) => arr.reduce((s, x) => s + f(x), 0);
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ============ Справочники ============ */
+const LV = { copper: { name: 'Медный' }, silver: { name: 'Серебряный' }, gold: { name: 'Золотой' } };
+const TL = { guest_new: 'Новый гость', guest_repeat: 'Повторный гость', ref_bonus: 'Бонус за партнёра', agent_pct: '% агента' };
+const ACT = { MANAGER: 'Анна (менеджер)', SHIFT: 'Ирина (смена)', SYS: 'Система', BOT: 'Партнёр (в боте)' };
+const Q = {
+  'Q-1': 'Условие оплаты визита не утверждено (минимальный чек / любая покупка / факт входа)',
+  'Q-2': 'Платим за каждого гостя или за заявку целиком? Сейчас — за каждого пришедшего',
+  'Q-3': 'Как отличать нового гостя от повторного — не определено. Сейчас отмечает администратор',
+  'Q-4': 'Пороги уровней и сброс счётчика не согласованы. Сейчас: гость, на котором растёт уровень, оплачивается по старой ставке',
+  'Q-5': 'Срок действия кода визита не определён',
+  'Q-6': 'Сумма бонуса за приглашённого: 2 000–5 000 ₽, точная не согласована',
+  'Q-7': 'Периодичность и способ выплат не определены',
+  'Q-8': 'Лимит пригласительных (2 или 3), возвращается ли отменённый билет в лимит',
+  'Q-9': 'Засчитывается ли гость по пригласительному как гость партнёра. Сейчас — нет',
+  'Q-10': 'Что входит в базу 10 % агента; получает ли агент разовый бонус. Сейчас: только выплаты за гостей, бонуса нет',
+  'Q-11': 'Связь со сменой: через бота в общий чат или прямой аккаунт',
+  'Q-12': 'Как регистрируется агент; может ли водитель быть агентом',
+  'Q-13': 'Период конкурсов (месяц/квартал), призы и номинации',
+  'Q-14': 'Сумма чека: вводит администратор или берётся из кассы',
+  'Q-15': 'Могут ли партнёрами быть не только водители (консьержи, гиды)',
+};
+const qb = (id, extra) => `<span class="qb" data-tip="${esc(id + ' · ' + Q[id] + (extra ? '. ' + extra : ''))}">${id}</span>`;
+const DEFAULTS = {
+  rates: { copper: 1500, silver: 2000, gold: 2500 }, rateRepeat: 1000,
+  thresholds: { silver: 10, gold: 30 }, counterReset: 'never',
+  refBonus: 3000, agentPct: 10, ticketLimit: 2, codeTtl: 24,
+  payCond: { type: 'min_check', amount: 3000 },
+  payoutPeriod: 'weekly', payoutMethods: 'СБП, Карта, Наличные',
+  contest: { period: 'month', prizeGuests: 'Сертификат клуба 5 000 ₽', prizeCheck: '10 000 ₽', prizeDrivers: 'Сертификат клуба 3 000 ₽' },
+};
+
+/* ============ Состояние ============ */
+const KEY = 'bb-admin-proto-v1';
+let S, SEEDING = false, QUIET = false, rand = Math.random;
+let VIEW = { mode: 'manager', page: 'dashboard', drawer: null, f: {}, q: {}, paySel: null, payTab: 'due', batchOpen: null,
+  agentMonth: {}, contestPeriod: 'month0', shiftTab: 'check', shiftCode: '', shiftRes: null, chat: null, showQ: true, outboxTo: 'all' };
+let FORM = null;
+const save = () => { if (!SEEDING) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { S = s; return true; } } catch (e) {} return false; };
+const actor = () => VIEW.mode === 'shift' ? ACT.SHIFT : ACT.MANAGER;
+
+/* ============ Бизнес-логика ============ */
+const P = id => S.partners.find(p => p.id === id);
+const pname = id => { if (id === 'channel') return 'Канал для партнёров'; const p = P(id); return p ? `${p.name} · ${p.id}` : id; };
+const level = n => { const t = S.settings.thresholds; return n >= t.gold ? 'gold' : n >= t.silver ? 'silver' : 'copper'; };
+const nextInfo = n => { const t = S.settings.thresholds; if (n < t.silver) return { name: 'серебряного', left: t.silver - n, from: 0, to: t.silver }; if (n < t.gold) return { name: 'золотого', left: t.gold - n, from: t.silver, to: t.gold }; return null; };
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function uniqueCode() {
+  let c; do { c = ''; for (let i = 0; i < 6; i++) { c += ALPH[Math.floor(rand() * ALPH.length)]; if (i === 3) c += '-'; } }
+  while (S.visits.some(v => v.code === c) || S.tickets.some(t => t.code === c)); return c;
+}
+function logA(who, text, ts) { S.log.push({ id: ++S.seq.log, ts: ts || now(), actor: who, text }); }
+function notify(pid, text, ts) { S.outbox.push({ id: ++S.seq.msg, pid, text, ts: ts || now() }); if (!SEEDING && !QUIET) toast('Сообщение в бот → ' + pname(pid), text); }
+function addAcc(pid, type, amount, meta, ts) { const a = Object.assign({ id: ++S.seq.acc, pid, type, amount, status: 'confirmed', ts: ts || now(), paidAt: null, batch: null }, meta); S.accruals.push(a); return a; }
+const vStatus = v => v.status === 'expected' && now() > v.eta + S.settings.codeTtl * H ? 'expired' : v.status;
+const tStatus = t => t.status === 'issued' && now() > t.validUntil ? 'expired' : t.status;
+function condOk(check) { const c = S.settings.payCond, n = +check || 0; if (c.type === 'min_check') return n >= c.amount; if (c.type === 'any_purchase') return n > 0; return true; }
+function condText() { const c = S.settings.payCond; return c.type === 'min_check' ? `чек от ${money(c.amount)}` : c.type === 'any_purchase' ? 'любая покупка' : 'факт визита'; }
+
+function createVisit(pid, guests, eta, ts) {
+  ts = ts || now();
+  const v = { id: 'V-' + pad(++S.seq.visit, 3), pid, guests, eta, code: uniqueCode(), status: 'expected', createdAt: ts, result: null };
+  S.visits.push(v);
+  logA(ACT.BOT, `${pname(pid)} создал заявку ${v.id}: ${guests} ${plural(guests, 'гость', 'гостя', 'гостей')}, приезд ${fDT(eta)}`, ts);
+  return v;
+}
+function confirmVisit(vid, rawItems, who, ts) {
+  ts = ts || now();
+  const v = S.visits.find(x => x.id === vid), p = P(v.pid), lvBefore = level(p.newGuests);
+  const items = rawItems.map(it => ({ type: it.type, check: +it.check || 0, ok: condOk(it.check) }));
+  let total = 0, nNew = 0, nRep = 0;
+  items.forEach(it => {
+    if (!it.ok) return;
+    if (it.type === 'new') { const lv = level(p.newGuests), amt = S.settings.rates[lv]; p.newGuests++; nNew++; total += amt; addAcc(p.id, 'guest_new', amt, { visitId: v.id, level: lv, eta: v.eta }, ts); }
+    else { const amt = S.settings.rateRepeat; nRep++; total += amt; addAcc(p.id, 'guest_repeat', amt, { visitId: v.id, eta: v.eta }, ts); }
+  });
+  v.result = { items, actor: who, ts, total, came: items.length };
+  if (!items.length) {
+    v.status = 'rejected'; v.result.reason = 'Гости не пришли';
+    logA(who, `Визит ${v.id} (${pname(p.id)}): гости не пришли`, ts);
+    notify(p.id, `Визит ${v.id} не состоялся\nГости по коду ${v.code} не пришли. Начисления нет.`, ts); return v;
+  }
+  if (!total) {
+    v.status = 'rejected'; v.result.reason = 'Условие оплаты не выполнено';
+    logA(who, `Визит ${v.id} (${pname(p.id)}) не засчитан: условие оплаты не выполнено`, ts);
+    notify(p.id, `Визит ${v.id} не засчитан\nУсловие оплаты визита не выполнено (${condText()}).`, ts); return v;
+  }
+  v.status = 'confirmed';
+  const lvAfter = level(p.newGuests), nx = nextInfo(p.newGuests), parts = [];
+  if (nNew) parts.push(`+${nNew} ${plural(nNew, 'новый гость', 'новых гостя', 'новых гостей')}`);
+  if (nRep) parts.push(`+${nRep} ${plural(nRep, 'повторный гость', 'повторных гостя', 'повторных гостей')}`);
+  const skipped = items.length - nNew - nRep;
+  notify(p.id, `Гость засчитан! Визит ${v.id} подтвержден\n+${money(total)} начислено\n${parts.join(', ')}${skipped ? `\nНе засчитано: ${skipped} (условие оплаты)` : ''}\nНовых гостей: ${p.newGuests}${nx ? `\nДо ${nx.name}: ${nx.left}` : ''}\n${LV[lvAfter].name} уровень${lvAfter !== lvBefore ? ' — поздравляем с новым уровнем!' : ''}\nСтатус денег: Подтверждено`, ts);
+  logA(who, `Подтвердил визит ${v.id} (${pname(p.id)}): ${parts.join(', ')}, начислено ${money(total)}`, ts);
+  if (lvAfter !== lvBefore) logA(ACT.SYS, `${pname(p.id)} перешёл на уровень «${LV[lvAfter].name}»`, ts);
+  return v;
+}
+function payAccruals(ids, who, ts, method) {
+  ts = ts || now();
+  const set = new Set(ids), acc = S.accruals.filter(a => set.has(a.id) && a.status === 'confirmed');
+  if (!acc.length) return null;
+  const b = { id: ++S.seq.batch, ts, actor: who, method, total: 0, count: acc.length, pids: [] }, by = {};
+  acc.forEach(a => { a.status = 'paid'; a.paidAt = ts; a.batch = b.id; b.total += a.amount; (by[a.pid] = by[a.pid] || []).push(a); });
+  b.pids = Object.keys(by); S.batches.push(b);
+  logA(who, `Отметил выплату №${b.id}: ${b.pids.length} ${plural(b.pids.length, 'получатель', 'получателя', 'получателей')}, ${money(b.total)} (${method})`, ts);
+  const wasQuiet = QUIET; QUIET = true;
+  for (const pid in by) notify(pid, `${money(sum(by[pid]))} перечислено\nСтатус денег: Выплачено\nСпособ: ${method}`, ts);
+  const activated = [];
+  for (const pid in by) { const p = P(pid); if (p.role === 'driver' && !p.activated && by[pid].some(a => a.type.startsWith('guest'))) { activate(p, ts); activated.push(p); } }
+  QUIET = wasQuiet;
+  b.activated = activated.map(p => p.id);
+  return b;
+}
+function activate(p, ts) {
+  p.activated = true; p.activatedAt = ts;
+  notify(p.id, 'Вы активированы!\nПервый гость подтвержден. Первое вознаграждение выплачено.', ts);
+  logA(ACT.SYS, `${pname(p.id)} активирован (первый гость + первая выплата)`, ts);
+  const inv = p.inviter && P(p.inviter); if (!inv) return;
+  if (inv.role === 'driver') {
+    const amt = S.settings.refBonus; addAcc(inv.id, 'ref_bonus', amt, { refPid: p.id }, ts);
+    notify(inv.id, `Разовый бонус за партнёра\n${p.name} · ${p.id} активирован\n+${money(amt)} начислено\nСтатус: Подтверждено, ожидает выплаты`, ts);
+    logA(ACT.SYS, `Начислен бонус ${money(amt)} → ${pname(inv.id)} за активацию ${p.id}`, ts);
+  } else notify(inv.id, `В вашей команде новый активный водитель: ${p.name} · ${p.id}`, ts);
+}
+function agentRows(aid, mk) {
+  const from = monthStart(mk), to = monthEnd(mk);
+  return S.partners.filter(p => p.inviter === aid && p.status !== 'pending' && p.status !== 'rejected').map(p => ({
+    p, sum: sum(S.accruals.filter(a => a.pid === p.id && a.status === 'paid' && a.type.startsWith('guest') && a.paidAt >= from && a.paidAt <= to)) }));
+}
+const agentCharge = (aid, mk) => S.accruals.find(a => a.pid === aid && a.type === 'agent_pct' && a.month === mk);
+function chargeAgent(aid, mk, who, ts) {
+  ts = ts || now();
+  const base = sum(agentRows(aid, mk), r => r.sum), pct = S.settings.agentPct, amt = Math.round(base * pct / 100);
+  if (!amt || agentCharge(aid, mk)) return null;
+  const a = addAcc(aid, 'agent_pct', amt, { month: mk, base, pct }, ts);
+  notify(aid, `Расчёт за ${monthName(mk)}\nВыплачено команде за гостей: ${money(base)}\nВаши ${pct}%: ${money(amt)}\nСтатус: Подтверждено, ожидает выплаты`, ts);
+  logA(who, `Начислил ${pct}% агенту ${pname(aid)} за ${monthName(mk)}: ${money(amt)}`, ts);
+  return a;
+}
+const ticketsInMonth = (pid, mk) => S.tickets.filter(t => t.pid === pid && t.month === mk && t.status !== 'cancelled').length;
+function issueTicket(pid, ts) {
+  ts = ts || now(); const mk = monthKey(ts);
+  if (ticketsInMonth(pid, mk) >= S.settings.ticketLimit) return null;
+  const n = (S.seq.ticket[pid] = (S.seq.ticket[pid] || 0) + 1);
+  const t = { id: `T-${pid.split('-')[1]}-${pad(n)}`, pid, code: uniqueCode(), status: 'issued', issuedAt: ts, validUntil: monthEnd(mk), month: mk, usedAt: null, usedBy: null };
+  S.tickets.push(t); logA(ACT.BOT, `${pname(pid)} выпустил пригласительный ${t.id}`, ts); return t;
+}
+function redeemTicket(id, who, ts) {
+  ts = ts || now(); const t = S.tickets.find(x => x.id === id);
+  t.status = 'used'; t.usedAt = ts; t.usedBy = who;
+  logA(who, `Погасил пригласительный ${t.id} (${pname(t.pid)})`, ts);
+  notify(t.pid, `Пригласительный ${t.id} использован\nВход по билету: ${fDT(ts)}`, ts);
+}
+function cancelTicket(id, who, ts) { const t = S.tickets.find(x => x.id === id); t.status = 'cancelled'; logA(who, `Отменён пригласительный ${t.id} (${pname(t.pid)})`, ts || now()); }
+
+/* ============ Тестовые данные ============ */
+function seed() {
+  SEEDING = true; rand = mulberry(20261130);
+  S = { v: 1, settings: JSON.parse(JSON.stringify(DEFAULTS)), partners: [], visits: [], accruals: [], tickets: [], log: [], outbox: [], chats: [], batches: [], published: [],
+    seq: { visit: 0, acc: 0, msg: 0, partner: 44, agent: 7, ticket: {}, batch: 0, log: 0 } };
+  const N = now(), T0 = dayStart(N), day = (k, h = 0, m = 0) => T0 + k * D + h * H + m * MIN;
+  const mk = (id, name, role, inviter, reg, tg, phone) => S.partners.push({ id, name, role, category: role === 'agent' ? 'Агент' : 'Водитель такси', inviter, status: 'active', activated: false, newGuests: 0, regAt: day(reg, 13, 20), tg, phone, adult: true, rules: true });
+  mk('AG-007', 'Ольга', 'agent', null, -58, '@olga_agent', '+7 902 ••• 41 18');
+  mk('BB-019', 'Евгений', 'driver', null, -52, '@evgeny_irk', '+7 914 ••• 77 02');
+  mk('BB-024', 'Алексей', 'driver', null, -55, '@alexey_drive', '+7 950 ••• 12 34');
+  mk('BB-027', 'Виктор', 'driver', 'BB-024', -41, '@viktor_taxi', '+7 924 ••• 56 10');
+  mk('BB-031', 'Дмитрий', 'driver', 'BB-024', -6, '@dmitry_taxi38', '+7 908 ••• 33 90');
+  mk('BB-035', 'Руслан', 'driver', null, -30, '@ruslan_r', '+7 914 ••• 08 65');
+  mk('BB-038', 'Павел', 'driver', null, -26, '@pavel_drv', '+7 950 ••• 90 21');
+  mk('BB-041', 'Игорь', 'driver', 'AG-007', -57, '@igor_irk', '+7 902 ••• 14 77');
+  mk('BB-042', 'Сергей', 'driver', 'AG-007', -57, '@sergey_vip', '+7 924 ••• 61 03');
+  mk('BB-044', 'Тимур', 'driver', 'AG-007', -3, '@timur_t', '+7 908 ••• 22 48');
+  S.partners.forEach(p => logA(ACT.MANAGER, `Одобрил регистрацию: ${p.name} → ${p.id}`, p.regAt + 2 * H));
+
+  const ev = [], at = (ts, fn) => { if (ts <= N) ev.push({ ts, fn }); };
+  const addVisit = (pid, k, forced) => {
+    const eta = day(k, 21 + Math.floor(rand() * 5), rand() < .5 ? 0 : 30), r = rand();
+    const guests = r < .62 ? 1 : r < .9 ? 2 : 3, created = eta - (1 + rand() * 4) * H, o = rand();
+    let v; at(created, () => { v = createVisit(pid, guests, eta, created); });
+    if (!forced && o < .07) { at(eta + 90 * MIN, () => v && confirmVisit(v.id, [], ACT.SHIFT, eta + 90 * MIN)); return; }
+    if (!forced && o < .1) return; // так и не подтверждён — истечёт
+    const came = guests > 1 && rand() < .15 ? guests - 1 : guests, items = [];
+    for (let i = 0; i < came; i++) { const t = rand() < .76 || forced ? 'new' : 'repeat'; let c = 2500 + Math.floor(rand() * 44) * 500; if (forced) c = Math.max(c, 4500); items.push({ type: t, check: c }); }
+    const ct = eta + (30 + rand() * 120) * MIN;
+    at(ct, () => v && confirmVisit(v.id, items, ACT.SHIFT, ct));
+  };
+  const plan = { 'BB-019': [.32, -50, -1], 'BB-024': [.11, -53, -1], 'BB-027': [.22, -39, -1], 'BB-035': [.18, -28, -1], 'BB-038': [.3, -24, -11], 'BB-041': [.5, -55, -1], 'BB-042': [.95, -55, -1] };
+  for (const pid in plan) { const [rate, from, to] = plan[pid]; for (let k = from; k <= to; k++) if (rand() < rate) addVisit(pid, k); }
+  addVisit('BB-027', -38, true); addVisit('BB-024', -50, true); addVisit('BB-031', -2, true);
+  { const eta = day(-3, 23); at(eta - 2 * H, () => createVisit('BB-035', 2, eta, eta - 2 * H)); }
+  for (let k = -49; k <= -7; k += 7) { const ts = day(k, 12); at(ts, () => payAccruals(S.accruals.filter(a => a.status === 'confirmed' && a.ts < ts && P(a.pid).status !== 'blocked').map(a => a.id), ACT.MANAGER, ts, 'СБП')); }
+  for (let k = -54; k <= 0; k++) if (irk(day(k)).getUTCDate() === 1) { const ts = day(k + 1, 10); at(ts, () => chargeAgent('AG-007', monthKey(day(k) - D), ACT.MANAGER, ts)); }
+  at(day(-10, 15), () => { const p = P('BB-038'); p.status = 'blocked'; p.blockReason = 'Проверка: подозрение на накрутку повторных гостей'; logA(ACT.MANAGER, `Заблокировал ${pname(p.id)}: ${p.blockReason}`, day(-10, 15)); });
+  const tk = (pid, k, h, use, cancel) => { let t; at(day(k, h), () => { t = issueTicket(pid, day(k, h)); }); if (use) at(day(k, h + 4), () => t && redeemTicket(t.id, ACT.SHIFT, day(k, h + 4))); if (cancel) at(day(k, h + 1), () => t && cancelTicket(t.id, ACT.BOT, day(k, h + 1))); };
+  tk('BB-024', -12, 18, true); tk('BB-024', -1, 19); tk('BB-042', -9, 17, true); tk('BB-042', -4, 18, true); tk('BB-041', -3, 16); tk('BB-035', -5, 15, false, true); tk('BB-019', -2, 17);
+  [['BB-024', 2, 22, 30], ['BB-042', 3, 23, 0], ['BB-041', 1, 23, 30], ['BB-019', 2, 24, 30]].forEach(([pid, g, h, m], i) => {
+    const created = Math.min(N - (35 + i * 25) * MIN, day(0, h, m) - H); at(created, () => createVisit(pid, g, day(0, h, m), created)); });
+  ev.sort((a, b) => a.ts - b.ts).forEach(e => e.fn());
+
+  const reg = (rid, name, category, inviter, hAgo, tg, phone) => { S.partners.push({ id: rid, name, role: 'driver', category, inviter, status: 'pending', activated: false, newGuests: 0, regAt: N - hAgo * H, tg, phone, adult: true, rules: true }); logA(ACT.BOT, `Новая заявка на регистрацию: ${name} (${category})${inviter ? ', пригласил ' + inviter : ''}`, N - hAgo * H); };
+  reg('R-101', 'Николай', 'Водитель такси', 'BB-041', 3, '@nikolay_38', '+7 914 ••• 12 40');
+  reg('R-102', 'Артём', 'Водитель такси', null, 7, '@artem_drive', '+7 950 ••• 64 11');
+  reg('R-103', 'Константин', 'Водитель такси', 'AG-007', 20, '@kostya_k', '+7 902 ••• 87 35');
+  reg('R-104', 'Марина', 'Консьерж гостиницы', null, 26, '@marina_hotel', '+7 924 ••• 05 59');
+
+  S.chats = [
+    { pid: 'BB-024', unread: 1, msgs: [{ from: 'p', text: 'Добрый вечер! Есть места на 23:30 для двух гостей? Какие условия входа? Можно бронь?', ts: N - 22 * MIN }] },
+    { pid: 'BB-042', unread: 2, msgs: [{ from: 'p', text: 'Есть стол на четверых к полуночи?', ts: N - 50 * MIN }, { from: 'p', text: 'Гости хотят поближе к сцене', ts: N - 48 * MIN }] },
+    { pid: 'BB-041', unread: 0, msgs: [{ from: 'p', text: 'Сегодня будет программа после полуночи?', ts: N - 5 * H }, { from: 'a', text: 'Да, новое шоу в 00:30. Афиша в канале.', ts: N - 5 * H + 4 * MIN }, { from: 'p', text: 'Отлично, привезу гостя', ts: N - 5 * H + 6 * MIN }] },
+  ];
+  SEEDING = false; rand = Math.random; save();
+}
+
+/* ============ Вспомогательная разметка ============ */
+const plink = id => { if (id === 'channel') return 'Канал для партнёров'; const p = P(id); return p ? `<a class="lnk" data-a="openPartner" data-id="${p.id}">${esc(p.name)}</a> <span class="mono faint">${p.id.startsWith('R-') ? '' : p.id}</span>` : esc(id); };
+const medal = lv => `<span class="medal ${lv}"><i></i>${LV[lv].name}</span>`;
+function pStatus(p) {
+  if (p.status === 'pending') return '<span class="pill info">⏳ На модерации</span>';
+  if (p.status === 'rejected') return '<span class="pill neutral">✕ Отклонён</span>';
+  if (p.status === 'blocked') return `<span class="pill bad" data-tip="${esc(p.blockReason || '')}">⛔ Заблокирован</span>`;
+  if (p.role === 'agent') return '<span class="pill good">✓ Активен</span>';
+  return p.activated ? '<span class="pill good">✓ Активирован</span>' : '<span class="pill warn">○ Не активирован</span>';
+}
+function vPill(v) {
+  const s = vStatus(v);
+  if (s === 'expected') return '<span class="pill info">⏳ Ожидается</span>';
+  if (s === 'confirmed') return '<span class="pill good">✓ Подтверждён</span>';
+  if (s === 'rejected') return `<span class="pill bad" data-tip="${esc(v.result?.reason || '')}">✕ Не засчитан</span>`;
+  return '<span class="pill neutral">⌛ Код истёк</span>';
+}
+function aPill(a) {
+  if (a.status === 'paid') return `<span class="pill good" data-tip="Выплачено ${fDT(a.paidAt)}">✓ Выплачено</span>`;
+  if (a.status === 'cancelled') return '<span class="pill neutral">Отменено</span>';
+  return '<span class="pill warn">⏳ Ожидает выплаты</span>';
+}
+function tPill(t) {
+  const s = tStatus(t);
+  return s === 'issued' ? '<span class="pill info">Выпущен</span>' : s === 'used' ? '<span class="pill good">✓ Использован</span>' : s === 'cancelled' ? '<span class="pill neutral">Отменён</span>' : '<span class="pill neutral">⌛ Истёк</span>';
+}
+function accDetails(a) {
+  if (a.visitId) return `визит ${a.visitId}` + (a.level ? `, ${LV[a.level].name.toLowerCase()}` : '');
+  if (a.type === 'ref_bonus') return `за ${pname(a.refPid)}`;
+  if (a.type === 'agent_pct') return `${a.pct}% от ${money(a.base)} за ${monthName(a.month)}`;
+  return '';
+}
+const chips = (key, opts, cur) => opts.map(([v, l, c]) => `<button class="chip ${cur === v ? 'on' : ''}" data-a="filter" data-k="${key}" data-v="${v}">${l}${c != null ? `<span class="c">${c}</span>` : ''}</button>`).join('');
+const toPayGroups = () => { const by = {}; S.accruals.filter(a => a.status === 'confirmed').forEach(a => (by[a.pid] = by[a.pid] || []).push(a)); return by; };
+const expectedVisits = () => S.visits.filter(v => vStatus(v) === 'expected');
+const tonight = () => S.visits.filter(v => shiftDay(v.eta) === shiftDay(now())).sort((a, b) => a.eta - b.eta);
+
+/* ============ Каркас ============ */
+const NAV = [
+  ['sec', 'Работа'],
+  ['dashboard', 'Сводка'],
+  ['visits', 'Визиты', () => expectedVisits().length],
+  ['registrations', 'Регистрации', () => S.partners.filter(p => p.status === 'pending').length],
+  ['payouts', 'Выплаты', () => Object.keys(toPayGroups()).length],
+  ['sec', 'Партнёры'],
+  ['partners', 'Партнёры'],
+  ['agents', 'Агенты'],
+  ['tickets', 'Пригласительные'],
+  ['contests', 'Конкурсы'],
+  ['sec', 'Система'],
+  ['outbox', 'Сообщения бота'],
+  ['log', 'Журнал действий'],
+  ['settings', 'Настройки программы'],
+];
+function topbar() {
+  return `<div class="topbar"><div class="logo">BUNNY BILLS<small>Партнёрская программа · админка</small></div>
+  <div class="seg"><button data-a="mode" data-v="manager" class="${VIEW.mode === 'manager' ? 'on' : ''}">Менеджер</button><button data-a="mode" data-v="shift" class="${VIEW.mode === 'shift' ? 'on' : ''}" data-tip="Экран администратора на входе (для телефона)">Смена</button></div>
+  <span class="sp"></span>
+  <label class="tb-check" data-tip="Жёлтые метки Q-N показывают, какие места зависят от несогласованных вопросов"><input type="checkbox" data-a="toggleQ" ${VIEW.showQ ? 'checked' : ''}><span>Открытые вопросы</span></label>
+  <span class="proto">Прототип · тестовые данные</span>
+  <button class="tb-btn" data-a="resetDemo">Сбросить демо</button></div>`;
+}
+function renderManager() {
+  const nav = NAV.map(([id, label, cnt]) => id === 'sec' ? `<div class="sec">${label}</div>` : `<a data-a="nav" data-v="${id}" class="${VIEW.page === id ? 'on' : ''}"><span>${label}</span>${cnt && cnt() ? `<span class="cnt">${cnt()}</span>` : ''}</a>`).join('');
+  return `${topbar()}<div class="layout"><nav class="side">${nav}</nav><main>${PAGES[VIEW.page]()}</main></div>`;
+}
+
+/* ============ Сводка ============ */
+function tile(lbl, val, delta, tipText) { return `<div class="card tile"${tipText ? ` data-tip="${esc(tipText)}"` : ''}><div class="lbl">${lbl}</div><div class="val">${val}</div>${delta ? `<div class="delta">${delta}</div>` : ''}</div>`; }
+function deltaTxt(cur, prev, pmk) {
+  if (!prev) return `<span class="muted">в ${MONTHS_PREP[+pmk.split('-')[1] - 1]} за тот же срок — 0</span>`;
+  const d = Math.round((cur - prev) / prev * 100);
+  return `<span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}%</span> <span class="muted">к ${MONTHS_GEN[+pmk.split('-')[1] - 1]} за тот же срок</span>`;
+}
+function chartNewGuests() {
+  const end = shiftDay(now()), days = []; for (let i = 29; i >= 0; i--) days.push(end - i * D);
+  const m = new Map(days.map(d => [d, 0]));
+  S.accruals.forEach(a => { if (a.type === 'guest_new') { const d = shiftDay(a.eta); if (m.has(d)) m.set(d, m.get(d) + 1); } });
+  const vals = days.map(d => m.get(d)), max = Math.max(4, ...vals), top = Math.ceil(max / 2) * 2;
+  const W = 640, Hh = 190, pl = 26, pr = 6, pt = 10, pb = 22, pw = W - pl - pr, ph = Hh - pt - pb, slot = pw / days.length, bw = Math.max(4, slot - 6);
+  const y = v => pt + ph - v / top * ph;
+  let g = '<g class="grid">'; [0, top / 2, top].forEach(t => { g += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}"/><text x="${pl - 6}" y="${y(t) + 3}" text-anchor="end">${t}</text>`; }); g += '</g>';
+  let bars = '';
+  days.forEach((d, i) => {
+    const v = vals[i], x = pl + i * slot + (slot - bw) / 2, h = v / top * ph, y0 = pt + ph, r = Math.min(4, h, bw / 2);
+    const path = v ? `M${x},${y0} V${y0 - h + r} Q${x},${y0 - h} ${x + r},${y0 - h} H${x + bw - r} Q${x + bw},${y0 - h} ${x + bw},${y0 - h + r} V${y0} Z` : '';
+    const lbl = (i % 5 === 4 || i === days.length - 1) ? `<text x="${x + bw / 2}" y="${Hh - 6}" text-anchor="middle">${fDate(d)}</text>` : '';
+    bars += `<g class="b">${path ? `<path class="bar" d="${path}"/>` : ''}<rect x="${pl + i * slot}" y="${pt}" width="${slot}" height="${ph}" fill="transparent" data-tip="${fLong(d)}: ${v} ${plural(v, 'новый гость', 'новых гостя', 'новых гостей')}"/>${lbl}</g>`;
+  });
+  const table = `<details class="tbl"><summary>Показать таблицей</summary><div class="tw" style="max-height:220px;margin-top:6px"><table class="t"><thead><tr><th>Ночь</th><th class="num">Новых гостей</th></tr></thead><tbody>${days.map((d, i) => `<tr><td>${fLong(d)}</td><td class="num">${vals[i]}</td></tr>`).reverse().join('')}</tbody></table></div></details>`;
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Новые гости по ночам за 30 дней">${g}${bars}</svg></div>${table}`;
+}
+const PAGES = {};
+PAGES.dashboard = () => {
+  const N = now(), mk = monthKey(N), pmk = prevMonth(mk), from = monthStart(mk), pfrom = monthStart(pmk), pto = Math.min(pfrom + (N - from), monthEnd(pmk));
+  const cnt = (type, f, t) => S.accruals.filter(a => a.type === type && a.ts >= f && a.ts <= t).length;
+  const acc = (f, t) => sum(S.accruals.filter(a => a.ts >= f && a.ts <= t && a.status !== 'cancelled'));
+  const nNew = cnt('guest_new', from, N), nRep = cnt('guest_repeat', from, N), accM = acc(from, N);
+  const groups = toPayGroups(), dueSum = sum(Object.values(groups).flat()), dueN = Object.keys(groups).length;
+  const drivers = S.partners.filter(p => p.role === 'driver' && p.status === 'active'), act = drivers.filter(p => p.activated).length;
+  const tn = tonight().filter(v => vStatus(v) === 'expected');
+  const willAct = Object.keys(groups).filter(pid => { const p = P(pid); return p.role === 'driver' && !p.activated && p.status !== 'blocked' && groups[pid].some(a => a.type.startsWith('guest')); });
+  const pending = S.partners.filter(p => p.status === 'pending');
+  const agentsTodo = S.partners.filter(p => p.role === 'agent' && p.status === 'active' && !agentCharge(p.id, pmk) && sum(agentRows(p.id, pmk), r => r.sum) > 0);
+  const expired7 = S.visits.filter(v => vStatus(v) === 'expired' && v.eta > N - 7 * D);
+  const todo = [];
+  if (pending.length) todo.push([`${pending.length} ${plural(pending.length, 'заявка', 'заявки', 'заявок')} на регистрацию ждут проверки`, 'registrations', 'Проверить']);
+  if (tn.length) todo.push([`Сегодня ожидается ${tn.length} ${plural(tn.length, 'заявка', 'заявки', 'заявок')}, ${sum(tn, v => v.guests)} ${plural(sum(tn, v => v.guests), 'гость', 'гостя', 'гостей')}`, 'shift', 'Режим смены']);
+  if (dueN) todo.push([`К выплате ${money(dueSum)} — ${dueN} ${plural(dueN, 'получатель', 'получателя', 'получателей')}${willAct.length ? `, ${willAct.length} ${plural(willAct.length, 'водитель будет активирован', 'водителя будут активированы', 'водителей будут активированы')}` : ''}`, 'payouts', 'К выплатам']);
+  if (agentsTodo.length) todo.push([`Не начислены ${S.settings.agentPct}% агентам за ${monthName(pmk)}`, 'agents', 'Начислить']);
+  if (expired7.length) todo.push([`${expired7.length} ${plural(expired7.length, 'код истёк', 'кода истекли', 'кодов истекли')} без подтверждения за 7 дней`, 'visits:expired', 'Посмотреть']);
+  const byP = {}; S.accruals.filter(a => a.ts >= from && a.type.startsWith('guest')).forEach(a => { const o = byP[a.pid] = byP[a.pid] || { n: 0, r: 0, s: 0 }; a.type === 'guest_new' ? o.n++ : o.r++; o.s += a.amount; });
+  const top = Object.entries(byP).sort((a, b) => b[1].n - a[1].n || b[1].s - a[1].s).slice(0, 6);
+  const logs = [...S.log].sort((a, b) => b.ts - a.ts).slice(0, 8);
+  return `<h1>Сводка</h1><p class="lead">${fLong(N)} · ${monthName(mk)}. Все цифры — по подтверждённым визитам.</p>
+  <div class="grid tiles">
+    ${tile('Новые гости за месяц', nNew, deltaTxt(nNew, cnt('guest_new', pfrom, pto), pmk))}
+    ${tile('Повторные гости за месяц', nRep, deltaTxt(nRep, cnt('guest_repeat', pfrom, pto), pmk))}
+    ${tile('Начислено партнёрам за месяц', money(accM), deltaTxt(accM, acc(pfrom, pto), pmk))}
+    ${tile('К выплате сейчас', money(dueSum), `<span class="muted">${dueN} ${plural(dueN, 'получатель', 'получателя', 'получателей')}</span>`)}
+    ${tile('Активированные водители', `${act} <span class="muted" style="font-size:15px">из ${drivers.length}</span>`, '<span class="muted">первый гость + первая выплата</span>')}
+    ${tile('Ожидается сегодня', `${tn.length} <span class="muted" style="font-size:15px">${plural(tn.length, 'заявка', 'заявки', 'заявок')}</span>`, `<span class="muted">${sum(tn, v => v.guests)} ${plural(sum(tn, v => v.guests), 'гость', 'гостя', 'гостей')}</span>`)}
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Новые гости по ночам, последние 30 дней</h3>${chartNewGuests()}</div>
+    <div class="card"><h3>Требует внимания</h3>${todo.length ? `<ul class="list">${todo.map(([t, go, b]) => `<li><span>${t}</span><button class="btn sm" data-a="go" data-v="${go}">${b}</button></li>`).join('')}</ul>` : '<div class="empty">Всё сделано</div>'}</div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Лучшие партнёры за ${MONTHS[+mk.split('-')[1] - 1]}</h3>${top.length ? `<div class="tw"><table class="t"><thead><tr><th>Партнёр</th><th>Уровень</th><th class="num">Новых</th><th class="num">Повт.</th><th class="num">Начислено</th></tr></thead><tbody>${top.map(([pid, o]) => `<tr><td>${plink(pid)}</td><td>${medal(level(P(pid).newGuests))}</td><td class="num">${o.n}</td><td class="num">${o.r}</td><td class="num">${money(o.s)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Пока нет визитов</div>'}</div>
+    <div class="card"><h3>Последние действия</h3><ul class="list">${logs.map(l => `<li><span class="small">${esc(l.text)}</span><span class="faint small nowrap">${fRel(l.ts)}</span></li>`).join('')}</ul><button class="btn sm mt" data-a="nav" data-v="log">Весь журнал</button></div>
+  </div>`;
+};
+
+/* ============ Визиты ============ */
+function initForm(v) { return { vid: v.id, came: v.guests, items: Array.from({ length: v.guests }, () => ({ type: 'new', check: '' })) }; }
+function calcForm() {
+  const v = S.visits.find(x => x.id === FORM.vid), p = P(v.pid); let n = p.newGuests, total = 0; const lines = [], lv0 = level(n);
+  FORM.items.slice(0, FORM.came).forEach((it, i) => {
+    if (!condOk(it.check)) { lines.push(`Гость ${i + 1}: не засчитывается (${condText()})`); return; }
+    if (it.type === 'new') { const lv = level(n), a = S.settings.rates[lv]; n++; total += a; lines.push(`Гость ${i + 1}: новый, ставка «${LV[lv].name}» — ${money(a)}`); }
+    else { total += S.settings.rateRepeat; lines.push(`Гость ${i + 1}: повторный — ${money(S.settings.rateRepeat)}`); }
+  });
+  return { total, lines, lvUp: level(n) !== lv0 ? level(n) : null, p };
+}
+function okInd(check) {
+  const c = S.settings.payCond;
+  if (c.type === 'entry') return '<span class="pill good">✓ засчитывается</span>';
+  if (check === '' || check == null) return `<span class="pill neutral">введите чек</span>`;
+  return condOk(check) ? '<span class="pill good">✓ условие выполнено</span>' : `<span class="pill bad">✕ ${c.type === 'min_check' ? 'меньше ' + money(c.amount) : 'нет покупки'}</span>`;
+}
+function renderForm() {
+  const v = S.visits.find(x => x.id === FORM.vid), c = calcForm(), exp = vStatus(v) === 'expired';
+  return `<div class="vform">
+  ${exp ? `<div class="qnote">Код истёк ${fDT(v.eta + S.settings.codeTtl * H)} ${qb('Q-5')}. Подтвердить всё равно можно — под ответственность администратора.</div>` : ''}
+  <div class="row between mt"><div><b>Пришло гостей</b><div class="faint small">В заявке: ${v.guests} ${qb('Q-2')}</div></div>
+    <div class="stepper"><button data-a="fCame" data-d="-1" aria-label="Меньше">−</button><span>${FORM.came}</span><button data-a="fCame" data-d="1" aria-label="Больше">+</button></div></div>
+  ${FORM.items.slice(0, FORM.came).map((it, i) => `<div class="guest"><div class="row between"><b>Гость ${i + 1}</b>
+    <div class="segs"><button data-a="fType" data-i="${i}" data-v="new" class="${it.type === 'new' ? 'on' : ''}">Новый</button><button data-a="fType" data-i="${i}" data-v="repeat" class="${it.type === 'repeat' ? 'on' : ''}">Повторный</button></div></div>
+    <div class="row" style="margin-top:8px"><input class="checkin" id="chk-${i}" inputmode="numeric" placeholder="Сумма чека, ₽" data-in="fCheck" data-i="${i}" value="${esc(it.check)}" autocomplete="off">${okInd(it.check)}</div></div>`).join('')}
+  <div class="faint small" style="margin-top:8px">Новый/повторный ${qb('Q-3')} · чек вручную ${qb('Q-14')} · условие оплаты: <b>${condText()}</b> ${qb('Q-1')}</div>
+  ${FORM.came ? `<div class="summary">Начислится ${esc(c.p.name)}: <div class="big">${money(c.total)}</div>${c.lines.join('<br>')}${c.lvUp ? `<br><b>→ переход на уровень «${LV[c.lvUp].name}»</b>` : ''}</div>` : '<div class="summary">Никто не пришёл — визит будет отмечен как несостоявшийся.</div>'}
+  ${FORM.came ? `<button class="btn pri block" data-a="fConfirm">Подтвердить визит</button>` : ''}
+  <button class="btn block" style="margin-top:8px" data-a="fNoShow">Гости не пришли</button></div>`;
+}
+function visitResult(v) {
+  const r = v.result; if (!r) return '';
+  const acc = S.accruals.filter(a => a.visitId === v.id);
+  return `<div class="tw mt"><table class="t"><thead><tr><th>Гость</th><th>Тип</th><th class="num">Чек</th><th>Условие</th></tr></thead><tbody>
+  ${r.items.map((it, i) => `<tr><td>${i + 1}</td><td>${it.type === 'new' ? 'Новый' : 'Повторный'}</td><td class="num">${it.check ? money(it.check) : '—'}</td><td>${it.ok ? '<span class="pill good">✓</span>' : '<span class="pill bad">✕</span>'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Гости не пришли</td></tr>'}
+  </tbody></table></div>
+  <dl class="kv"><dt>Подтвердил</dt><dd>${esc(r.actor)}, ${fDT(r.ts)}</dd><dt>Начислено</dt><dd><b>${money(r.total)}</b> ${acc.length ? aPill(acc[0]) : ''}</dd>${r.reason ? `<dt>Причина</dt><dd>${esc(r.reason)}</dd>` : ''}</dl>`;
+}
+function drawerVisit(id) {
+  const v = S.visits.find(x => x.id === id), s = vStatus(v);
+  return `<div class="muted mono">${v.id}</div><h2>Визит по коду <span class="mono" style="font-size:20px">${v.code}</span></h2><div class="row">${vPill(v)}</div>
+  <dl class="kv"><dt>Партнёр</dt><dd>${plink(v.pid)} ${medal(level(P(v.pid).newGuests))}</dd><dt>Гостей в заявке</dt><dd>${v.guests}</dd><dt>Приезд</dt><dd>${fRel(v.eta)}</dd><dt>Заявка создана</dt><dd>${fDT(v.createdAt)}</dd><dt>Код действует до</dt><dd>${fDT(v.eta + S.settings.codeTtl * H)} ${qb('Q-5')}</dd></dl>
+  ${s === 'expected' || s === 'expired' ? `<div class="sect">Подтверждение визита</div>${renderForm()}` : `<div class="sect">Результат</div>${visitResult(v)}`}`;
+}
+PAGES.visits = () => {
+  const f = VIEW.f.visits || 'all', q = (VIEW.q.visits || '').trim().toLowerCase();
+  const all = [...S.visits].sort((a, b) => b.eta - a.eta), c = s => all.filter(v => vStatus(v) === s).length;
+  let list = f === 'all' ? all : all.filter(v => vStatus(v) === f);
+  if (q) list = list.filter(v => (v.id + ' ' + v.code + ' ' + pname(v.pid)).toLowerCase().includes(q));
+  return `<div class="row between"><div><h1>Визиты</h1><p class="lead">Заявки «Привести гостя» из бота. Начисление появляется после подтверждения клубом.</p></div><button class="btn" data-a="simVisit">+ Заявка от партнёра (симуляция)</button></div>
+  <div class="chips">${chips('visits', [['all', 'Все', all.length], ['expected', 'Ожидаются', c('expected')], ['confirmed', 'Подтверждены', c('confirmed')], ['rejected', 'Не засчитаны', c('rejected')], ['expired', 'Код истёк', c('expired')]], f)}
+  <input class="search" id="q-visits" data-in="search" data-k="visits" placeholder="Код, заявка, партнёр…" value="${esc(VIEW.q.visits || '')}"></div>
+  <div class="tw"><table class="t"><thead><tr><th>Заявка</th><th>Код</th><th>Партнёр</th><th class="num">Гостей</th><th>Приезд</th><th>Статус</th><th class="num">Начислено</th><th>Подтвердил</th></tr></thead><tbody>
+  ${list.slice(0, 200).map(v => `<tr class="click" data-a="openVisit" data-id="${v.id}"><td class="mono">${v.id}</td><td class="mono"><b>${v.code}</b></td><td>${plink(v.pid)}</td><td class="num">${v.result ? `${v.result.came} / ${v.guests}` : v.guests}</td><td class="nowrap">${fRel(v.eta)}</td><td>${vPill(v)}</td><td class="num">${v.result?.total ? money(v.result.total) : '—'}</td><td class="small muted">${v.result ? esc(v.result.actor) : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Ничего не найдено</td></tr>'}
+  </tbody></table></div>${list.length > 200 ? `<p class="faint small">Показаны первые 200 из ${list.length}</p>` : ''}`;
+};
+
+/* ============ Регистрации ============ */
+PAGES.registrations = () => {
+  const pend = S.partners.filter(p => p.status === 'pending').sort((a, b) => b.regAt - a.regAt);
+  const done = S.partners.filter(p => p.status === 'rejected');
+  return `<h1>Регистрации</h1><p class="lead">Заявки партнёров из бота. После одобрения партнёр получает номер, доступ в канал и личный кабинет.</p>
+  ${pend.length ? `<div class="regs">${pend.map(p => `<div class="card"><div class="row between"><h3 style="margin:0">${esc(p.name)}</h3><span class="faint small">${fRel(p.regAt)}</span></div>
+    <dl class="kv"><dt>Категория</dt><dd>${esc(p.category)}${p.category !== 'Водитель такси' ? qb('Q-15') : ''}</dd><dt>Telegram</dt><dd>${esc(p.tg)}</dd><dt>Телефон</dt><dd>${esc(p.phone)}</dd>
+    <dt>18+</dt><dd>${p.adult ? '✓ подтверждено' : '—'}</dd><dt>Правила</dt><dd>${p.rules ? '✓ приняты' : '—'}</dd><dt>Пригласил</dt><dd>${p.inviter ? plink(p.inviter) : '<span class="muted">сам</span>'}</dd></dl>
+    <div class="row"><button class="btn pri" data-a="approve" data-id="${p.id}">Одобрить</button><button class="btn danger" data-a="rejectReg" data-id="${p.id}">Отклонить</button></div></div>`).join('')}</div>` : '<div class="card empty">Новых заявок нет</div>'}
+  ${done.length ? `<div class="sect">Отклонённые</div><div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Категория</th><th>Причина</th><th>Дата</th></tr></thead><tbody>${done.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td>${esc(p.rejectReason || '')}</td><td>${fDT(p.rejectedAt)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="qnote">Агента в прототипе заводит менеджер вручную ${qb('Q-12')}; самостоятельная регистрация агента не согласована.</div>`;
+};
+
+/* ============ Партнёры ============ */
+PAGES.partners = () => {
+  const f = VIEW.f.partners || 'all', q = (VIEW.q.partners || '').trim().toLowerCase();
+  const base = S.partners.filter(p => p.status !== 'pending' && p.status !== 'rejected');
+  const flt = { all: () => true, driver: p => p.role === 'driver', agent: p => p.role === 'agent', inactive: p => p.role === 'driver' && !p.activated && p.status === 'active', blocked: p => p.status === 'blocked' };
+  let list = base.filter(flt[f]).sort((a, b) => (b.role === 'agent') - (a.role === 'agent') || b.newGuests - a.newGuests);
+  if (q) list = list.filter(p => (p.id + ' ' + p.name + ' ' + p.tg).toLowerCase().includes(q));
+  return `<div class="row between"><div><h1>Партнёры</h1><p class="lead">Водители и агенты. Уровень растёт по новым подтверждённым гостям: серебряный с ${S.settings.thresholds.silver}, золотой с ${S.settings.thresholds.gold} ${qb('Q-4')}.</p></div><button class="btn" data-a="addAgent">+ Агент</button></div>
+  <div class="chips">${chips('partners', [['all', 'Все', base.length], ['driver', 'Водители', base.filter(flt.driver).length], ['agent', 'Агенты', base.filter(flt.agent).length], ['inactive', 'Не активированы', base.filter(flt.inactive).length], ['blocked', 'Заблокированы', base.filter(flt.blocked).length]], f)}
+  <input class="search" id="q-partners" data-in="search" data-k="partners" placeholder="Имя, номер, @telegram…" value="${esc(VIEW.q.partners || '')}"></div>
+  <div class="tw"><table class="t"><thead><tr><th>Партнёр</th><th>Роль</th><th>Уровень</th><th class="num">Новых</th><th class="num">Повт.</th><th>Пригласил</th><th>Статус</th><th class="num">Начислено всего</th><th class="num">К выплате</th></tr></thead><tbody>
+  ${list.map(p => { const acc = S.accruals.filter(a => a.pid === p.id); return `<tr class="click" data-a="openPartner" data-id="${p.id}"><td><b>${esc(p.name)}</b> <span class="mono faint">${p.id}</span></td><td>${p.role === 'agent' ? 'Агент' : 'Водитель'}</td><td>${p.role === 'driver' ? medal(level(p.newGuests)) : '—'}</td><td class="num">${p.role === 'driver' ? p.newGuests : '—'}</td><td class="num">${p.role === 'driver' ? acc.filter(a => a.type === 'guest_repeat').length : '—'}</td><td>${p.inviter ? plink(p.inviter) : '<span class="faint">—</span>'}</td><td>${pStatus(p)}</td><td class="num">${money(sum(acc))}</td><td class="num">${money(sum(acc.filter(a => a.status === 'confirmed')))}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Ничего не найдено</td></tr>'}
+  </tbody></table></div>`;
+};
+function drawerPartner(id) {
+  const p = P(id); if (!p) return '<p>Партнёр не найден</p>';
+  const acc = S.accruals.filter(a => a.pid === id).sort((a, b) => b.ts - a.ts), inv = S.partners.filter(x => x.inviter === id);
+  const lv = level(p.newGuests), nx = nextInfo(p.newGuests), mk = monthKey(now());
+  const tks = S.tickets.filter(t => t.pid === id).sort((a, b) => b.issuedAt - a.issuedAt);
+  const invRow = x => { const g = S.accruals.filter(a => a.pid === x.id && a.type.startsWith('guest')); const bonus = S.accruals.find(a => a.type === 'ref_bonus' && a.refPid === x.id);
+    return `<tr><td>${plink(x.id)}</td><td>${pStatus(x)}</td><td>${g.length ? '✓' : '—'}</td><td>${g.some(a => a.status === 'paid') ? '✓' : '—'}</td><td>${bonus ? `<b>${money(bonus.amount)}</b><br>${aPill(bonus)}` : p.role === 'agent' ? '<span class="faint small">не положен</span>' : '<span class="faint small">после активации</span>'}</td></tr>`; };
+  return `<div class="muted mono">${p.id.startsWith('R-') ? 'Заявка ' + p.id : p.id}</div><h2>${esc(p.name)}</h2>
+  <div class="row">${p.role === 'agent' ? '<span class="pill info">Агент</span>' : medal(lv)} ${pStatus(p)}</div>
+  ${p.status === 'blocked' ? `<div class="warnbox">Заблокирован: ${esc(p.blockReason || '')}</div>` : ''}
+  <dl class="kv"><dt>Категория</dt><dd>${esc(p.category)}</dd><dt>Telegram</dt><dd>${esc(p.tg)}</dd><dt>Телефон</dt><dd>${esc(p.phone)}</dd><dt>Регистрация</dt><dd>${fDateY(p.regAt)}</dd>
+  <dt>Пригласил</dt><dd>${p.inviter ? plink(p.inviter) : '—'}</dd>${p.role === 'driver' ? `<dt>Активирован</dt><dd>${p.activated ? fDateY(p.activatedAt) : 'нет — нужен первый гость и первая выплата'}</dd>` : ''}</dl>
+  ${p.role === 'driver' ? `<div class="card"><div class="row between"><b>${p.newGuests} ${plural(p.newGuests, 'новый гость', 'новых гостя', 'новых гостей')}</b><span class="muted small">${nx ? `до ${nx.name}: ${nx.left}` : 'максимальный уровень'}</span></div>
+    ${nx ? `<div class="meter" style="margin-top:8px" data-tip="${p.newGuests - nx.from} из ${nx.to - nx.from} на текущем уровне"><i style="width:${(p.newGuests - nx.from) / (nx.to - nx.from) * 100}%"></i></div>` : ''}
+    <div class="row mt small muted">Ставка за нового: <b class="muted">${money(S.settings.rates[lv])}</b> · за повторного: <b class="muted">${money(S.settings.rateRepeat)}</b> · пригласительных в ${MONTHS_PREP[+mk.split('-')[1] - 1]}: ${ticketsInMonth(id, mk)} из ${S.settings.ticketLimit}</div></div>` : ''}
+  <div class="grid tiles mt" style="grid-template-columns:repeat(3,1fr)">${tile('Начислено всего', money(sum(acc)))}${tile('Выплачено', money(sum(acc.filter(a => a.status === 'paid'))))}${tile('К выплате', money(sum(acc.filter(a => a.status === 'confirmed'))))}</div>
+  ${inv.length || p.role === 'agent' ? `<div class="sect">${p.role === 'agent' ? 'Команда' : 'Приглашённые партнёры'} · ${inv.filter(x => x.activated).length} из ${inv.length} активны</div>
+    <div class="tw"><table class="t"><thead><tr><th>Партнёр</th><th>Статус</th><th>Гость</th><th>Выплата</th><th>Бонус пригласившему</th></tr></thead><tbody>${inv.map(invRow).join('') || '<tr><td colspan="5" class="muted">Пока никого</td></tr>'}</tbody></table></div>` : ''}
+  <div class="sect">Начисления</div>
+  <div class="tw"><table class="t"><thead><tr><th>Дата</th><th>Тип</th><th>Детали</th><th class="num">Сумма</th><th>Статус</th></tr></thead><tbody>
+  ${acc.slice(0, 40).map(a => `<tr><td class="nowrap">${fDate(a.ts)}</td><td>${TL[a.type]}</td><td class="small muted">${esc(accDetails(a))}</td><td class="num">${money(a.amount)}</td><td>${aPill(a)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Начислений нет</td></tr>'}
+  </tbody></table></div>
+  ${tks.length ? `<div class="sect">Пригласительные</div><div class="tw"><table class="t"><tbody>${tks.slice(0, 8).map(t => `<tr><td class="mono">${t.id}</td><td class="mono">${t.code}</td><td>${tPill(t)}</td><td class="small muted">до ${fDate(t.validUntil)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="row mt2">${p.status === 'blocked' ? `<button class="btn" data-a="unblock" data-id="${p.id}">Разблокировать</button>` : p.status === 'active' ? `<button class="btn danger" data-a="block" data-id="${p.id}">Заблокировать</button>` : ''}</div>`;
+}
+
+/* ============ Агенты ============ */
+PAGES.agents = () => {
+  const agents = S.partners.filter(p => p.role === 'agent' && p.status !== 'pending'), cur = monthKey(now()), months = [cur, prevMonth(cur), prevMonth(prevMonth(cur))];
+  return `<h1>Агенты</h1><p class="lead">Агент получает ${S.settings.agentPct}% от фактических выплат за гостей водителям, которых пригласил лично. Платит клуб сверху — выплаты водителям не уменьшаются. Расчёт помесячно. ${qb('Q-10')}</p>
+  ${agents.map(ag => { const mk = VIEW.agentMonth[ag.id] || prevMonth(cur), rows = agentRows(ag.id, mk), base = sum(rows, r => r.sum), amt = Math.round(base * S.settings.agentPct / 100), ch = agentCharge(ag.id, mk), team = S.partners.filter(p => p.inviter === ag.id);
+    return `<div class="card mt"><div class="row between"><div><h3 style="margin:0">${plink(ag.id)}</h3><div class="muted small">Приглашено водителей: ${team.length} · активных: ${team.filter(p => p.activated).length}${team.some(p => p.status === 'pending') ? ` · на модерации: ${team.filter(p => p.status === 'pending').length}` : ''}</div></div>
+    <select data-in="agentMonth" data-id="${ag.id}" class="search" style="min-width:0">${months.map(m => `<option value="${m}" ${m === mk ? 'selected' : ''}>${monthName(m)}${m === cur ? ' (идёт)' : ''}</option>`).join('')}</select></div>
+    <div class="tw mt"><table class="t"><thead><tr><th>Водитель</th><th>Уровень</th><th>Статус</th><th class="num">Выплачено за гостей в ${MONTHS_PREP[+mk.split('-')[1] - 1]}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${plink(r.p.id)}</td><td>${medal(level(r.p.newGuests))}</td><td>${pStatus(r.p)}</td><td class="num">${money(r.sum)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Нет водителей</td></tr>'}
+    </tbody><tfoot><tr><td colspan="3">Итого выплачено команде</td><td class="num">${money(base)}</td></tr><tr><td colspan="3">Доля агента, ${S.settings.agentPct}%</td><td class="num" style="color:var(--accent);font-size:16px">${money(amt)}</td></tr></tfoot></table></div>
+    <div class="row mt">${ch ? `${aPill(ch)} <span class="muted small">Начислено ${fDT(ch.ts)}: ${money(ch.amount)}</span>` : amt ? `<button class="btn pri" data-a="chargeAgent" data-id="${ag.id}" data-m="${mk}">${mk === cur ? 'Начислить досрочно' : 'Начислить ' + money(amt)}</button>${mk === cur ? '<span class="muted small">Месяц ещё идёт — обычно начисляем после его окончания</span>' : ''}` : '<span class="muted small">Нечего начислять</span>'}</div></div>`; }).join('') || '<div class="card empty">Агентов нет</div>'}`;
+};
+
+/* ============ Выплаты ============ */
+PAGES.payouts = () => {
+  const groups = toPayGroups(), pids = Object.keys(groups).sort((a, b) => sum(groups[b]) - sum(groups[a]));
+  if (!VIEW.paySel) VIEW.paySel = new Set(pids.filter(pid => P(pid).status !== 'blocked'));
+  [...VIEW.paySel].forEach(pid => { if (!groups[pid]) VIEW.paySel.delete(pid); });
+  const sel = pids.filter(pid => VIEW.paySel.has(pid)), selSum = sum(sel.flatMap(pid => groups[pid]));
+  const tab = VIEW.payTab;
+  const head = `<h1>Выплаты</h1><p class="lead">Подтверждённые начисления ждут выплаты. После отметки партнёр получает сообщение «Выплачено». Первая выплата водителю за гостя активирует его — пригласившему водителю начисляется разовый бонус ${money(S.settings.refBonus)} ${qb('Q-6')}.</p>
+  <div class="chips"><button class="chip ${tab === 'due' ? 'on' : ''}" data-a="payTab" data-v="due">К выплате<span class="c">${pids.length}</span></button><button class="chip ${tab === 'hist' ? 'on' : ''}" data-a="payTab" data-v="hist">История<span class="c">${S.batches.length}</span></button></div>`;
+  if (tab === 'hist') {
+    const bs = [...S.batches].sort((a, b) => b.ts - a.ts);
+    return head + `<div class="tw"><table class="t"><thead><tr><th>№</th><th>Дата</th><th class="num">Получателей</th><th class="num">Начислений</th><th class="num">Сумма</th><th>Способ</th><th>Отметил</th></tr></thead><tbody>
+    ${bs.map(b => `<tr class="click" data-a="batchOpen" data-id="${b.id}"><td>${b.id}</td><td>${fDT(b.ts)}</td><td class="num">${b.pids.length}</td><td class="num">${b.count}</td><td class="num"><b>${money(b.total)}</b></td><td>${esc(b.method)}</td><td class="small muted">${esc(b.actor)}</td></tr>
+    ${VIEW.batchOpen === b.id ? `<tr><td colspan="7" style="background:#fbf8f6"><table class="t">${b.pids.map(pid => { const a = S.accruals.filter(x => x.batch === b.id && x.pid === pid); return `<tr><td>${plink(pid)}</td><td class="small muted">${a.map(x => TL[x.type]).filter((v, i, arr) => arr.indexOf(v) === i).join(', ')}</td><td class="num">${money(sum(a))}</td></tr>`; }).join('')}</table>${b.activated?.length ? `<div class="small muted" style="padding:6px 12px">Активированы: ${b.activated.map(pname).join(', ')}</div>` : ''}</td></tr>` : ''}`).join('') || '<tr><td colspan="7" class="empty">Выплат ещё не было</td></tr>'}</tbody></table></div>`;
+  }
+  const row = pid => { const p = P(pid), g = groups[pid], n = t => g.filter(a => a.type === t).length;
+    const comp = [n('guest_new') && `${n('guest_new')} нов.`, n('guest_repeat') && `${n('guest_repeat')} повт.`, n('ref_bonus') && `бонус за партнёра ×${n('ref_bonus')}`, n('agent_pct') && `% агента`].filter(Boolean).join(' · ');
+    let note = '';
+    if (p.status === 'blocked') note = `<span class="pill bad">⛔ заблокирован</span>`;
+    else if (p.role === 'driver' && !p.activated && g.some(a => a.type.startsWith('guest'))) { const inv = p.inviter && P(p.inviter); note = `<span class="pill info">→ активация</span> <span class="small muted">${inv ? inv.role === 'driver' ? `бонус ${money(S.settings.refBonus)} → ${esc(inv.name)} ${inv.id}` : `пригласил агент — разового бонуса нет ${qb('Q-10')}` : 'без пригласившего'}</span>`; }
+    return `<tr><td><input type="checkbox" data-a="paySel" data-id="${pid}" ${VIEW.paySel.has(pid) ? 'checked' : ''} aria-label="Выбрать"></td><td>${plink(pid)}</td><td class="small">${comp}</td><td class="small muted nowrap">с ${fDate(Math.min(...g.map(a => a.ts)))}</td><td class="num"><b>${money(sum(g))}</b></td><td>${note}</td></tr>`; };
+  return head + (pids.length ? `<div class="tw"><table class="t"><thead><tr><th><input type="checkbox" data-a="payAll" ${sel.length === pids.length ? 'checked' : ''} aria-label="Выбрать всех"></th><th>Получатель</th><th>Состав</th><th>Ждёт</th><th class="num">Сумма</th><th>Примечание</th></tr></thead><tbody>${pids.map(row).join('')}</tbody></table></div>
+  <div class="card mt row between"><div>Выбрано: <b>${sel.length}</b> ${plural(sel.length, 'получатель', 'получателя', 'получателей')} на <b style="color:var(--accent);font-size:17px">${money(selSum)}</b></div>
+  <div class="row"><label class="small muted">Способ ${qb('Q-7')}</label><select id="paymethod" class="search" style="min-width:0">${S.settings.payoutMethods.split(',').map(s => s.trim()).filter(Boolean).map(m => `<option>${esc(m)}</option>`).join('')}</select>
+  <button class="btn pri" data-a="payGo" ${sel.length ? '' : 'disabled'}>Отметить выплаченным</button></div></div>
+  <p class="faint small">Прототип только отмечает факт выплаты. Сам перевод денег — вне системы. ${qb('Q-7')}</p>` : '<div class="card empty">Всё выплачено</div>');
+};
+
+/* ============ Пригласительные ============ */
+PAGES.tickets = () => {
+  const f = VIEW.f.tickets || 'all', all = [...S.tickets].sort((a, b) => b.issuedAt - a.issuedAt), c = s => all.filter(t => tStatus(t) === s).length;
+  const list = f === 'all' ? all : all.filter(t => tStatus(t) === f);
+  return `<div class="row between"><div><h1>Пригласительные</h1><p class="lead">Бесплатный вход для одного человека. Партнёр выпускает билет в боте: ${S.settings.ticketLimit} в месяц ${qb('Q-8')}, действует до конца месяца, один раз. Услуги клуба оплачиваются отдельно. Гость по билету не даёт начисления партнёру ${qb('Q-9')}.</p></div><button class="btn" data-a="simTicket">+ Билет от партнёра (симуляция)</button></div>
+  <div class="chips">${chips('tickets', [['all', 'Все', all.length], ['issued', 'Выпущены', c('issued')], ['used', 'Использованы', c('used')], ['cancelled', 'Отменены', c('cancelled')], ['expired', 'Истекли', c('expired')]], f)}</div>
+  <div class="tw"><table class="t"><thead><tr><th>Билет</th><th>Код</th><th>Партнёр</th><th>Выпущен</th><th>Действует до</th><th>Статус</th><th>Использован</th><th></th></tr></thead><tbody>
+  ${list.map(t => `<tr><td class="mono">${t.id}</td><td class="mono"><b>${t.code}</b></td><td>${plink(t.pid)}</td><td>${fDT(t.issuedAt)}</td><td>${fDate(t.validUntil)}, 23:59</td><td>${tPill(t)}</td><td class="small muted">${t.usedAt ? fDT(t.usedAt) : ''}</td><td class="nowrap">${tStatus(t) === 'issued' ? `<button class="btn sm" data-a="tRedeem" data-id="${t.id}">Погасить</button> <button class="btn sm danger" data-a="tCancel" data-id="${t.id}">Отменить</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Нет билетов</td></tr>'}
+  </tbody></table></div>`;
+};
+
+/* ============ Конкурсы ============ */
+function contestRange(k) {
+  const cur = monthKey(now());
+  if (k === 'month0') return { from: monthStart(cur), to: now(), name: monthName(cur), mk: cur };
+  if (k === 'month1') { const pm = prevMonth(cur); return { from: monthStart(pm), to: monthEnd(pm), name: monthName(pm), mk: pm }; }
+  const [y, m] = cur.split('-').map(Number), qs = Math.floor((m - 1) / 3) * 3 + 1;
+  return { from: irkTs(y, qs, 1), to: now(), name: `${Math.ceil(m / 3)}-й квартал ${y}`, mk: `${y}-Q${Math.ceil(m / 3)}` };
+}
+PAGES.contests = () => {
+  const k = VIEW.contestPeriod, r = contestRange(k), cs = S.settings.contest;
+  const inR = ts => ts >= r.from && ts <= r.to;
+  const g = {}; S.accruals.filter(a => a.type === 'guest_new' && inR(a.eta)).forEach(a => g[a.pid] = (g[a.pid] || 0) + 1);
+  const topG = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const checks = []; S.visits.filter(v => v.status === 'confirmed' && inR(v.eta)).forEach(v => v.result.items.forEach(it => { if (it.ok) checks.push({ pid: v.pid, v: v.id, check: it.check }); }));
+  const topC = checks.sort((a, b) => b.check - a.check).slice(0, 5);
+  const ad = {}; S.partners.filter(p => p.activated && p.inviter && inR(p.activatedAt)).forEach(p => ad[p.inviter] = (ad[p.inviter] || 0) + 1);
+  const topA = Object.entries(ad).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const pub = S.published.find(x => x.key === r.mk);
+  const rk = i => `<span class="rank r${i + 1}">${i + 1}</span>`;
+  const card = (title, prize, rows, q) => `<div class="card"><h3>${title}${q || ''}</h3><div class="small muted" style="margin:-6px 0 8px">Приз: <b>${esc(prize)}</b></div>${rows || '<div class="empty">Нет данных за период</div>'}</div>`;
+  return `<h1>Конкурсы</h1><p class="lead">Лидеры считаются автоматически по подтверждённым данным. Итоги публикуются в канале после проверки. ${qb('Q-13')}</p>
+  <div class="chips">${[['month0', 'Текущий месяц'], ['month1', 'Прошлый месяц'], ['quarter', 'Текущий квартал']].map(([v, l]) => `<button class="chip ${k === v ? 'on' : ''}" data-a="cPeriod" data-v="${v}">${l}</button>`).join('')}<span class="muted small" style="margin-left:6px">${r.name}</span></div>
+  <div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  ${card('Больше новых гостей', cs.prizeGuests, topG.length && `<ul class="list">${topG.map(([pid, n], i) => `<li><span>${rk(i)}${plink(pid)}</span><b>${n}</b></li>`).join('')}</ul>`)}
+  ${card('Гость с самым высоким чеком', cs.prizeCheck, topC.length && `<ul class="list">${topC.map((c, i) => `<li><span>${rk(i)}${plink(c.pid)} <span class="mono faint">${c.v}</span></span><b>${money(c.check)}</b></li>`).join('')}</ul>`, qb('Q-14'))}
+  ${card('Больше активированных водителей', cs.prizeDrivers, topA.length && `<ul class="list">${topA.map(([pid, n], i) => `<li><span>${rk(i)}${plink(pid)}</span><b>${n}</b></li>`).join('')}</ul>`, qb('Q-13', 'Номинация для обсуждения'))}
+  </div>
+  <div class="row mt">${pub ? `<span class="pill good">✓ Итоги опубликованы ${fDT(pub.ts)}</span>` : `<button class="btn pri" data-a="cPublish" ${k === 'month0' || k === 'quarter' ? 'disabled data-tip="Период ещё не закончился"' : ''}>Опубликовать итоги в канале</button>`}<span class="muted small">Призы — в «Настройках». Алкоголь в призах заменён: реклама алкоголя в интернете ограничена (риск R-1).</span></div>`;
+};
+
+/* ============ Сообщения и журнал ============ */
+PAGES.outbox = () => {
+  const to = VIEW.outboxTo, rec = [...new Set(S.outbox.map(m => m.pid))];
+  const list = S.outbox.filter(m => to === 'all' || m.pid === to).sort((a, b) => b.ts - a.ts).slice(0, 120);
+  return `<h1>Сообщения бота</h1><p class="lead">Что видят партнёры: уведомления о визитах, начислениях, выплатах и активации. В прототипе бот не подключён — это журнал того, что было бы отправлено.</p>
+  <div class="chips"><select class="search" data-in="outboxTo" style="min-width:260px"><option value="all">Все получатели</option>${rec.sort().map(pid => `<option value="${pid}" ${to === pid ? 'selected' : ''}>${esc(pname(pid))}</option>`).join('')}</select></div>
+  <div class="feed">${list.map(m => `<div><div class="meta">→ ${plink(m.pid)} · ${fRel(m.ts)}</div><div class="bubble">${esc(m.text)}</div></div>`).join('') || '<div class="empty">Сообщений нет</div>'}</div>`;
+};
+PAGES.log = () => {
+  const list = [...S.log].sort((a, b) => b.ts - a.ts).slice(0, 300);
+  return `<h1>Журнал действий</h1><p class="lead">Кто и когда подтвердил визит, отметил выплату, изменил настройки. Нужен для разбора спорных начислений.</p>
+  <div class="tw"><table class="t"><thead><tr><th>Время</th><th>Кто</th><th>Действие</th></tr></thead><tbody>${list.map(l => `<tr><td class="nowrap">${fDT(l.ts)}</td><td class="nowrap small">${esc(l.actor)}</td><td>${esc(l.text)}</td></tr>`).join('')}</tbody></table></div>`;
+};
+
+/* ============ Настройки ============ */
+function numField(path, label, q, hint) { const v = path.split('.').reduce((o, k) => o[k], S.settings); return `<div class="field"><label>${label}${q ? qb(q) : ''}</label><input data-set="${path}" inputmode="numeric" value="${esc(v)}">${hint ? `<span class="faint small">${hint}</span>` : ''}</div>`; }
+function txtField(path, label, q) { const v = path.split('.').reduce((o, k) => o[k], S.settings); return `<div class="field"><label>${label}${q ? qb(q) : ''}</label><input data-set="${path}" data-str="1" value="${esc(v)}"></div>`; }
+function selField(path, label, q, opts) { const v = path.split('.').reduce((o, k) => o[k], S.settings); return `<div class="field"><label>${label}${q ? qb(q) : ''}</label><select data-set="${path}" data-str="1">${opts.map(([o, l]) => `<option value="${o}" ${o === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`; }
+PAGES.settings = () => `<h1>Настройки программы</h1><p class="lead">Все ставки и пороги меняются здесь, без доработки бота. Уже сделанные начисления не пересчитываются — в истории остаётся ставка на момент начисления.</p>
+  <div class="grid g2">
+  <div class="card"><h3>Ставки за гостей</h3><div class="fields">${numField('rates.copper', 'Медный уровень, ₽')}${numField('rates.silver', 'Серебряный уровень, ₽')}${numField('rates.gold', 'Золотой уровень, ₽')}${numField('rateRepeat', 'Повторный гость, ₽', 'Q-3', 'на любом уровне')}</div></div>
+  <div class="card"><h3>Уровни</h3><div class="fields">${numField('thresholds.silver', 'Серебряный — с N новых гостей', 'Q-4')}${numField('thresholds.gold', 'Золотой — с N новых гостей', 'Q-4')}${selField('counterReset', 'Сброс счётчика', 'Q-4', [['never', 'Никогда'], ['month', 'Каждый месяц'], ['year', 'Каждый год']])}</div><div class="faint small">Сброс счётчика в прототипе не применяется.</div></div>
+  <div class="card"><h3>Подтверждение визита</h3><div class="fields">${selField('payCond.type', 'Условие оплаты визита', 'Q-1', [['min_check', 'Минимальный чек'], ['any_purchase', 'Любая покупка'], ['entry', 'Факт визита']])}${numField('payCond.amount', 'Минимальный чек, ₽', 'Q-1')}${numField('codeTtl', 'Код визита действует, часов', 'Q-5', 'от времени приезда в заявке')}</div></div>
+  <div class="card"><h3>Приглашения и агенты</h3><div class="fields">${numField('refBonus', 'Бонус за активированного водителя, ₽', 'Q-6', 'в презентации 2 000–5 000 ₽')}${numField('agentPct', 'Доля агента, %', 'Q-10')}${numField('ticketLimit', 'Пригласительных в месяц', 'Q-8')}</div></div>
+  <div class="card"><h3>Выплаты</h3><div class="fields">${selField('payoutPeriod', 'Периодичность', 'Q-7', [['weekly', 'Еженедельно'], ['biweekly', '2 раза в месяц'], ['monthly', 'Ежемесячно']])}${txtField('payoutMethods', 'Способы (через запятую)', 'Q-7')}</div></div>
+  <div class="card"><h3>Конкурсы</h3><div class="fields">${selField('contest.period', 'Период', 'Q-13', [['month', 'Месяц'], ['quarter', 'Квартал']])}${txtField('contest.prizeGuests', 'Приз: больше новых гостей')}${txtField('contest.prizeCheck', 'Приз: самый высокий чек')}${txtField('contest.prizeDrivers', 'Приз: больше активированных водителей')}</div><div class="faint small">В презентации приз — бутылка Jack Daniel's. Заменён из-за ограничений рекламы алкоголя (R-1).</div></div>
+  </div>
+  <div class="row mt"><button class="btn pri" data-a="saveSettings">Сохранить</button><button class="btn" data-a="defaultSettings">Вернуть значения из презентации</button></div>`;
+
+/* ============ Режим смены ============ */
+function renderShift() {
+  const tn = tonight(), unread = sum(S.chats, c => c.unread), exp = tn.filter(v => vStatus(v) === 'expected').length;
+  const tabs = [['check', 'Проверка', 0], ['today', 'Сегодня', exp], ['chats', 'Чаты', unread]];
+  const body = VIEW.shiftTab === 'check' ? shiftCheck() : VIEW.shiftTab === 'today' ? shiftToday() : shiftChats();
+  return `${topbar()}<div class="shift-wrap"><div class="shift"><div class="shift-top"><b>Смена · ${fLong(shiftDay(now()))}</b><span>Администратор: Ирина · вход клуба</span></div>
+  <div class="shift-body" id="shiftbody">${body}</div>
+  <nav class="shift-tabs">${tabs.map(([id, l, c]) => `<button data-a="shTab" data-v="${id}" class="${VIEW.shiftTab === id ? 'on' : ''}">${l}${c ? `<span class="cnt">${c}</span>` : ''}</button>`).join('')}</nav></div>
+  <aside class="shift-side card"><h3>Как это работает</h3><p class="small">Экран администратора на входе. Гость называет код из заявки водителя или показывает QR пригласительного. Администратор отмечает, сколько пришло, кто новый, вводит чек — и бот сразу пишет водителю.</p>
+  <p class="small"><b>Коды для демо</b> — нажмите, чтобы проверить:</p>${demoCodes()}
+  <p class="faint small mt">Связь с партнёрами — во вкладке «Чаты» ${qb('Q-11')}.</p></aside></div>`;
+}
+function demoCodes() {
+  const vs = S.visits.filter(v => vStatus(v) === 'expected').sort((a, b) => a.eta - b.eta).slice(0, 6), ts = S.tickets.filter(t => tStatus(t) === 'issued').slice(0, 4);
+  const used = S.visits.filter(v => v.status === 'confirmed').sort((a, b) => b.eta - a.eta)[0];
+  return `<div class="democodes">${vs.map(v => `<button data-a="shPick" data-v="${v.code}" data-tip="Визит ${v.id}: ${esc(pname(v.pid))}, ${v.guests} гост.">${v.code}</button>`).join('')}${ts.map(t => `<button data-a="shPick" data-v="${t.code}" data-tip="Пригласительный ${t.id}">${t.code} 🎟</button>`).join('')}${used ? `<button data-a="shPick" data-v="${used.code}" data-tip="Уже подтверждён">${used.code} ✓</button>` : ''}<button data-a="shPick" data-v="ZZZZ-99" data-tip="Несуществующий код">ZZZZ-99</button></div>`;
+}
+function shiftCheck() {
+  return `<div class="card"><label class="small muted" for="codein">Код визита или пригласительного</label>
+  <input class="codein" id="codein" data-in="shCode" value="${esc(VIEW.shiftCode)}" maxlength="7" placeholder="XXXX-XX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" data-a="shFind">Проверить</button><button class="btn" data-a="shScan">Сканировать QR</button></div>
+  <details class="tbl"><summary>Коды для демо</summary>${demoCodes()}</details></div>
+  ${shiftResult()}`;
+}
+function shiftResult() {
+  const r = VIEW.shiftRes; if (!r) return '';
+  if (r.kind === 'none') return `<div class="vcard"><span class="pill bad">✕ Код не найден</span><p class="small muted">Проверьте написание: <span class="mono">${esc(r.code)}</span>. Если гость настаивает — уточните у водителя через «Чаты».</p></div>`;
+  if (r.kind === 'visit') {
+    const v = S.visits.find(x => x.id === r.id), p = P(v.pid), s = vStatus(v);
+    const head = `<div class="row between"><span class="code">${v.code}</span>${vPill(v)}</div><div style="margin-top:6px"><b>${esc(p.name)}</b> <span class="mono faint">${p.id}</span> · ${medal(level(p.newGuests))}</div><div class="small muted">Заявка ${v.id} · ${v.guests} ${plural(v.guests, 'гость', 'гостя', 'гостей')} · приезд ${fRel(v.eta)}</div>`;
+    if (p.status === 'blocked') return `<div class="vcard">${head}<div class="warnbox">Партнёр заблокирован. Гостей можно принять, но начисление не делаем — сообщите менеджеру.</div></div>`;
+    if (r.done || s === 'confirmed' || s === 'rejected') return `<div class="vcard">${head}${r.done ? `<div class="okbox"><b>${v.status === 'confirmed' ? 'Визит подтверждён' : 'Визит закрыт'}</b><br>${v.status === 'confirmed' ? `${esc(p.name)} начислено ${money(v.result.total)}. ` : ''}Сообщение отправлено в бот.</div>` : `<div class="qnote" style="border-style:solid">Код уже использован: ${esc(v.result.actor)}, ${fDT(v.result.ts)}. Повторно не засчитывается.</div>`}${visitResult(v)}<button class="btn block" data-a="shClear">Следующий гость</button></div>`;
+    return `<div class="vcard">${head}${renderForm()}</div>`;
+  }
+  const t = S.tickets.find(x => x.id === r.id), s = tStatus(t), p = P(t.pid);
+  return `<div class="vcard"><div class="row between"><span class="code">🎟 ${t.code}</span>${tPill(t)}</div><div style="margin-top:6px"><b>Пригласительный ${t.id}</b></div><div class="small muted">От ${esc(p.name)} ${p.id} · действует до ${fDate(t.validUntil)}, 23:59</div>
+  ${s === 'issued' ? `<div class="summary">Бесплатный вход для одного человека.<br>Услуги клуба оплачиваются отдельно.<br><span class="faint">Начисления партнёру нет ${qb('Q-9')}</span></div><button class="btn pri block" data-a="shRedeem" data-id="${t.id}">Погасить билет</button>`
+    : s === 'used' ? `<div class="${r.done ? 'okbox' : 'warnbox'}">${r.done ? 'Билет погашен. Проходите!' : `Билет уже использован: ${fDT(t.usedAt)}`}</div><button class="btn block" data-a="shClear">Следующий гость</button>`
+    : `<div class="warnbox">Билет ${s === 'cancelled' ? 'отменён партнёром' : 'истёк'} — вход по общим условиям.</div>`}</div>`;
+}
+function shiftToday() {
+  const tn = tonight();
+  return `<div class="small muted" style="margin-bottom:8px">Заявки на сегодняшнюю ночь: ${tn.length} · гостей ${sum(tn, v => v.guests)} · подтверждено ${tn.filter(v => v.status === 'confirmed').length}</div>
+  ${tn.map(v => `<div class="tcard" data-a="shPick" data-v="${v.code}"><div><b>${fTime(v.eta)}</b> · ${esc(P(v.pid).name)} <span class="mono faint">${v.pid}</span><div class="small muted">${v.guests} ${plural(v.guests, 'гость', 'гостя', 'гостей')} · код <span class="mono">${v.code}</span></div></div><div>${vPill(v)}</div></div>`).join('') || '<div class="empty">На сегодня заявок нет</div>'}
+  <button class="btn block mt" data-a="simVisit">+ Заявка от партнёра (симуляция)</button>`;
+}
+function shiftChats() {
+  if (!VIEW.chat) return `<div class="chatlist">${[...S.chats].sort((a, b) => b.msgs.at(-1).ts - a.msgs.at(-1).ts).map(c => `<div class="tcard" data-a="chatOpen" data-v="${c.pid}"><div style="min-width:0"><b>${esc(pname(c.pid))}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px">${c.msgs.at(-1).from === 'a' ? 'Вы: ' : ''}${esc(c.msgs.at(-1).text)}</div></div><div class="small faint" style="text-align:right">${fTime(c.msgs.at(-1).ts)}${c.unread ? `<div><span class="pill info">${c.unread}</span></div>` : ''}</div></div>`).join('')}</div>
+    <div class="qnote">Сейчас партнёр пишет в бот, а бот пересылает сообщение в чат смены — диалог не зависит от того, кто дежурит ${qb('Q-11')}.</div>`;
+  const c = S.chats.find(x => x.pid === VIEW.chat);
+  return `<div class="row between" style="margin-bottom:10px"><button class="btn sm" data-a="chatBack">← Чаты</button><b>${esc(pname(c.pid))}</b></div>
+  <div class="msgs">${c.msgs.map(m => `<div class="msg ${m.from}">${esc(m.text)}<small>${m.from === 'a' ? 'Смена · ' : ''}${fTime(m.ts)}</small></div>`).join('')}</div>
+  <div class="democodes" style="margin-top:12px">${['Места есть. Бронь подтверждена', 'Условия входа и меню', 'Мест нет, извините'].map(t => `<button data-a="chatQuick" data-v="${t}" style="font-family:inherit">${t}</button>`).join('')}</div>
+  <div class="chatin"><input id="chatin" placeholder="Сообщение…" autocomplete="off"><button class="btn pri" data-a="chatSend">➤</button></div>`;
+}
+
+/* ============ Рендер, модалки, тосты ============ */
+function render() {
+  const ae = document.activeElement, fid = ae && ae.id, sel = fid && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+  const keep = ['.drawer', '#shiftbody'].map(s => [s, document.querySelector(s)?.scrollTop || 0]);
+  document.body.classList.toggle('hide-q', !VIEW.showQ);
+  document.getElementById('app').innerHTML = VIEW.mode === 'manager' ? renderManager() : renderShift();
+  renderDrawer();
+  keep.forEach(([s, t]) => { const el = document.querySelector(s); if (el) el.scrollTop = t; });
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(...sel); } catch (e) {} } }
+}
+function renderDrawer() {
+  const w = document.getElementById('drawer');
+  if (!VIEW.drawer || VIEW.mode !== 'manager') { w.innerHTML = ''; return; }
+  const d = VIEW.drawer, body = d.type === 'partner' ? drawerPartner(d.id) : drawerVisit(d.id);
+  w.innerHTML = `<div class="drawer-bg" data-a="closeDrawer"></div><aside class="drawer" role="dialog"><button class="x" data-a="closeDrawer" aria-label="Закрыть">×</button>${body}</aside>`;
+}
+function modal(title, body, btns) {
+  document.getElementById('modal').innerHTML = `<div class="modal-bg" data-a="modalBg"><div class="modal" role="dialog"><h3>${title}</h3>${body}<div class="row" style="justify-content:flex-end;margin-top:14px">${btns.map(b => `<button class="btn ${b.cls || ''}" data-a="${b.a}" ${b.attrs || ''}>${b.label}</button>`).join('')}</div></div></div>`;
+  setTimeout(() => document.querySelector('.modal input, .modal select')?.focus(), 30);
+}
+const closeModal = () => { document.getElementById('modal').innerHTML = ''; };
+function toast(title, text, kind = 'info') {
+  const box = document.getElementById('toasts'), t = document.createElement('div');
+  t.className = 'toast ' + kind; t.innerHTML = `<b>${esc(title)}</b>${text ? `<div class="tmsg">${esc(text)}</div>` : ''}`;
+  box.appendChild(t); while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => t.remove(), 6500);
+}
+const commit = () => { save(); render(); };
+const val = id => document.getElementById(id)?.value;
+
+/* ============ Действия ============ */
+function findCode(raw) {
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, ''), fmt = code.length > 4 ? code.slice(0, 4) + '-' + code.slice(4, 6) : code;
+  VIEW.shiftCode = fmt;
+  const v = S.visits.find(x => x.code === fmt);
+  if (v) { VIEW.shiftRes = { kind: 'visit', id: v.id }; FORM = initForm(v); return; }
+  const t = S.tickets.find(x => x.code === fmt);
+  VIEW.shiftRes = t ? { kind: 'ticket', id: t.id } : { kind: 'none', code: fmt };
+}
+const A = {
+  mode: el => { VIEW.mode = el.dataset.v; VIEW.drawer = null; render(); window.scrollTo(0, 0); },
+  toggleQ: el => { VIEW.showQ = el.checked; render(); },
+  nav: el => { VIEW.page = el.dataset.v; VIEW.drawer = null; render(); window.scrollTo(0, 0); },
+  go: el => { const [pg, f] = el.dataset.v.split(':'); if (pg === 'shift') { VIEW.mode = 'shift'; VIEW.shiftTab = 'today'; } else { VIEW.page = pg; if (f) VIEW.f[pg] = f; } render(); window.scrollTo(0, 0); },
+  filter: el => { VIEW.f[el.dataset.k] = el.dataset.v; render(); },
+  openPartner: (el, e) => { e.stopPropagation(); if (VIEW.mode !== 'manager') return; VIEW.drawer = { type: 'partner', id: el.dataset.id }; renderDrawer(); },
+  openVisit: el => { const v = S.visits.find(x => x.id === el.dataset.id); FORM = initForm(v); VIEW.drawer = { type: 'visit', id: v.id }; renderDrawer(); },
+  closeDrawer: () => { VIEW.drawer = null; renderDrawer(); },
+  modalBg: (el, e) => { if (e.target === el) closeModal(); },
+  close: () => closeModal(),
+  resetDemo: () => { if (!confirm('Сбросить все изменения и заново сгенерировать тестовые данные?')) return; localStorage.removeItem(KEY); seed(); VIEW.drawer = null; VIEW.paySel = null; VIEW.shiftRes = null; VIEW.shiftCode = ''; VIEW.chat = null; render(); toast('Демо сброшено', '', 'good'); },
+  // форма подтверждения
+  fCame: el => { FORM.came = Math.max(0, Math.min(10, FORM.came + +el.dataset.d)); while (FORM.items.length < FORM.came) FORM.items.push({ type: 'new', check: '' }); render(); },
+  fType: el => { FORM.items[+el.dataset.i].type = el.dataset.v; render(); },
+  fConfirm: () => {
+    const v = S.visits.find(x => x.id === FORM.vid), items = FORM.items.slice(0, FORM.came);
+    if (S.settings.payCond.type !== 'entry' && items.some(it => it.check === '')) { toast('Введите сумму чека для каждого гостя', 'Без чека нельзя проверить условие оплаты визита.', 'bad'); return; }
+    confirmVisit(v.id, items, actor()); if (VIEW.mode === 'shift') VIEW.shiftRes = { kind: 'visit', id: v.id, done: true }; commit();
+  },
+  fNoShow: () => { const v = S.visits.find(x => x.id === FORM.vid); confirmVisit(v.id, [], actor()); if (VIEW.mode === 'shift') VIEW.shiftRes = { kind: 'visit', id: v.id, done: true }; commit(); },
+  // регистрации и партнёры
+  approve: el => {
+    const p = P(el.dataset.id), nid = 'BB-' + pad(++S.seq.partner, 3);
+    p.id = nid; p.status = 'active'; p.approvedAt = now();
+    logA(ACT.MANAGER, `Одобрил регистрацию: ${p.name} → ${nid}`);
+    notify(nid, `Заявка одобрена!\nВаш номер: ${nid}\n[Открыть канал] [Личный кабинет]`);
+    if (p.inviter) notify(p.inviter, `${p.name} · ${nid} зарегистрирован по вашему приглашению.\nСтатус: не активирован. Бонус начислится после его первого гостя и первой выплаты.`);
+    commit();
+  },
+  rejectReg: el => modal('Отклонить заявку', `<p>${esc(P(el.dataset.id).name)} получит сообщение с причиной.</p><div class="field"><label>Причина</label><input id="m-reason" value="Не удалось подтвердить данные"></div>`, [{ label: 'Отмена', a: 'close' }, { label: 'Отклонить', a: 'rejectRegGo', cls: 'pri', attrs: `data-id="${el.dataset.id}"` }]),
+  rejectRegGo: el => { const p = P(el.dataset.id), r = val('m-reason') || ''; p.status = 'rejected'; p.rejectReason = r; p.rejectedAt = now(); logA(ACT.MANAGER, `Отклонил регистрацию ${p.name}: ${r}`); notify(p.id, `Заявка отклонена\nПричина: ${r}`); closeModal(); commit(); },
+  block: el => modal('Заблокировать партнёра', `<p>${esc(pname(el.dataset.id))} не сможет создавать заявки и выпускать билеты. Начисления к выплате останутся — решите по ним отдельно.</p><div class="field"><label>Причина</label><input id="m-reason" value="Проверка начислений"></div>`, [{ label: 'Отмена', a: 'close' }, { label: 'Заблокировать', a: 'blockGo', cls: 'pri', attrs: `data-id="${el.dataset.id}"` }]),
+  blockGo: el => { const p = P(el.dataset.id); p.status = 'blocked'; p.blockReason = val('m-reason'); logA(ACT.MANAGER, `Заблокировал ${pname(p.id)}: ${p.blockReason}`); closeModal(); commit(); },
+  unblock: el => { const p = P(el.dataset.id); p.status = 'active'; logA(ACT.MANAGER, `Разблокировал ${pname(p.id)}`); commit(); },
+  addAgent: () => modal('Новый агент', `<div class="field"><label>Имя</label><input id="m-name" placeholder="Например, Наталья"></div><div class="field"><label>Telegram</label><input id="m-tg" placeholder="@username"></div><div class="qnote">Агента заводит менеджер ${qb('Q-12')}. Агент получает QR для приглашения водителей.</div>`, [{ label: 'Отмена', a: 'close' }, { label: 'Создать', a: 'addAgentGo', cls: 'pri' }]),
+  addAgentGo: () => {
+    const name = (val('m-name') || '').trim(); if (!name) { toast('Укажите имя', '', 'bad'); return; }
+    const id = 'AG-' + pad(++S.seq.agent, 3);
+    S.partners.push({ id, name, role: 'agent', category: 'Агент', inviter: null, status: 'active', activated: false, newGuests: 0, regAt: now(), tg: val('m-tg') || '—', phone: '—', adult: true, rules: true });
+    logA(ACT.MANAGER, `Создал агента ${name} → ${id}`); notify(id, `Вы подключены как агент Bunny Bills\nВаш номер: ${id}\n[Пригласить водителя] [Моя команда и начисления]`); closeModal(); commit();
+  },
+  // агенты
+  chargeAgent: el => { chargeAgent(el.dataset.id, el.dataset.m, ACT.MANAGER); commit(); },
+  // выплаты
+  payTab: el => { VIEW.payTab = el.dataset.v; render(); },
+  paySel: el => { const id = el.dataset.id; VIEW.paySel.has(id) ? VIEW.paySel.delete(id) : VIEW.paySel.add(id); render(); },
+  payAll: el => { const pids = Object.keys(toPayGroups()); VIEW.paySel = new Set(el.checked ? pids : []); render(); },
+  payGo: () => {
+    const groups = toPayGroups(), sel = [...VIEW.paySel].filter(pid => groups[pid]), total = sum(sel.flatMap(pid => groups[pid])), m = val('paymethod');
+    const acts = sel.filter(pid => { const p = P(pid); return p.role === 'driver' && !p.activated && groups[pid].some(a => a.type.startsWith('guest')); });
+    modal('Отметить выплату', `<p>${sel.length} ${plural(sel.length, 'получатель', 'получателя', 'получателей')} на <b>${money(total)}</b>, способ: ${esc(m)}.</p>${acts.length ? `<p class="small">Будут активированы: ${acts.map(pid => esc(pname(pid))).join(', ')}.</p>` : ''}<p class="small muted">Каждый получатель получит сообщение в бот «Выплачено».</p>`, [{ label: 'Отмена', a: 'close' }, { label: 'Подтвердить', a: 'payConfirm', cls: 'pri', attrs: `data-m="${esc(m)}"` }]);
+  },
+  payConfirm: el => {
+    const groups = toPayGroups(), sel = [...VIEW.paySel].filter(pid => groups[pid]);
+    const b = payAccruals(sel.flatMap(pid => groups[pid].map(a => a.id)), ACT.MANAGER, now(), el.dataset.m);
+    closeModal(); VIEW.paySel = null;
+    toast(`Выплата №${b.id} отмечена: ${money(b.total)}`, `Отправлено сообщений: ${b.pids.length}${b.activated.length ? `\nАктивированы: ${b.activated.map(pname).join(', ')}` : ''}`, 'good');
+    commit();
+  },
+  batchOpen: el => { VIEW.batchOpen = VIEW.batchOpen === +el.dataset.id ? null : +el.dataset.id; render(); },
+  // билеты
+  tRedeem: el => { redeemTicket(el.dataset.id, actor()); commit(); },
+  tCancel: el => { cancelTicket(el.dataset.id, ACT.MANAGER); commit(); },
+  simTicket: () => modal('Партнёр выпускает пригласительный', `<div class="field"><label>Партнёр</label><select id="m-p">${S.partners.filter(p => p.role === 'driver' && p.status === 'active').map(p => `<option value="${p.id}">${esc(p.name)} ${p.id} — ${ticketsInMonth(p.id, monthKey(now()))} из ${S.settings.ticketLimit}</option>`).join('')}</select></div>`, [{ label: 'Отмена', a: 'close' }, { label: 'Выпустить', a: 'simTicketGo', cls: 'pri' }]),
+  simTicketGo: () => {
+    const pid = val('m-p'), t = issueTicket(pid);
+    if (!t) { toast('Лимит пригласительных исчерпан', `${pname(pid)}: ${S.settings.ticketLimit} в месяц`, 'bad'); return; }
+    notify(pid, `Пригласительный ${t.id}\nСтатус: Выпущен\nБесплатный вход для одного гостя\nКод: ${t.code}\nДо ${fDate(t.validUntil)}, 23:59 (время Иркутска)\nОстаток на ${MONTHS[+t.month.split('-')[1] - 1]}: ${S.settings.ticketLimit - ticketsInMonth(pid, t.month)} из ${S.settings.ticketLimit}`);
+    closeModal(); commit();
+  },
+  // визиты: симуляция
+  simVisit: () => {
+    const T0 = dayStart(now()), opts = []; for (let h = 21; h <= 26; h++) for (const m of [0, 30]) { const ts = T0 + h * H + m * MIN; if (ts > now()) opts.push(ts); }
+    if (!opts.length) for (let i = 1; i <= 6; i++) opts.push(now() + i * 30 * MIN);
+    modal('Партнёр нажал «Привести гостя»', `<div class="field"><label>Партнёр</label><select id="m-p">${S.partners.filter(p => p.role === 'driver' && p.status === 'active').map(p => `<option value="${p.id}">${esc(p.name)} ${p.id}</option>`).join('')}</select></div>
+    <div class="fields"><div class="field"><label>Гостей</label><select id="m-g">${[1, 2, 3, 4].map(n => `<option>${n}</option>`).join('')}</select></div><div class="field"><label>Приезд</label><select id="m-t">${opts.map(ts => `<option value="${ts}">${fRel(ts)}</option>`).join('')}</select></div></div>`,
+    [{ label: 'Отмена', a: 'close' }, { label: 'Создать заявку', a: 'simVisitGo', cls: 'pri' }]);
+  },
+  simVisitGo: () => {
+    const pid = val('m-p'), g = +val('m-g'), eta = +val('m-t'), v = createVisit(pid, g, eta);
+    notify(pid, `Привести гостя\nЗаявка ${v.id}\nГостей: ${g}\nПриезд: ${fRel(eta)}\nКод визита: ${v.code}\nСтатус: Ожидается\nПередайте код гостю. Начисление появится после подтверждения визита клубом.`);
+    closeModal(); commit();
+  },
+  // конкурсы
+  cPeriod: el => { VIEW.contestPeriod = el.dataset.v; render(); },
+  cPublish: () => {
+    const r = contestRange(VIEW.contestPeriod), cs = S.settings.contest, inR = ts => ts >= r.from && ts <= r.to, g = {};
+    S.accruals.filter(a => a.type === 'guest_new' && inR(a.eta)).forEach(a => g[a.pid] = (g[a.pid] || 0) + 1);
+    const w1 = Object.entries(g).sort((a, b) => b[1] - a[1])[0];
+    let best = null; S.visits.filter(v => v.status === 'confirmed' && inR(v.eta)).forEach(v => v.result.items.forEach(it => { if (it.ok && (!best || it.check > best.check)) best = { pid: v.pid, check: it.check }; }));
+    notify('channel', `Итоги конкурса: ${r.name}\n🏆 Больше новых гостей: ${w1 ? `${pname(w1[0])} — ${w1[1]}` : '—'} → ${cs.prizeGuests}\n🏆 Самый высокий чек: ${best ? `${pname(best.pid)} — ${money(best.check)}` : '—'} → ${cs.prizeCheck}\nСпасибо всем партнёрам!`);
+    S.published.push({ key: r.mk, ts: now() }); logA(ACT.MANAGER, `Опубликовал итоги конкурса за ${r.name}`); commit();
+  },
+  // настройки
+  saveSettings: () => {
+    const s = JSON.parse(JSON.stringify(S.settings)); let bad = null;
+    document.querySelectorAll('[data-set]').forEach(el => {
+      const path = el.dataset.set.split('.'), last = path.pop(), o = path.reduce((x, k) => x[k], s);
+      if (el.dataset.str) o[last] = el.value; else { const n = Number(String(el.value).replace(/\s/g, '')); if (!Number.isFinite(n) || n < 0) bad = el.previousElementSibling.textContent; o[last] = n; }
+    });
+    if (bad) { toast('Проверьте поле', bad, 'bad'); return; }
+    if (s.thresholds.silver >= s.thresholds.gold) { toast('Порог золотого уровня должен быть больше серебряного', '', 'bad'); return; }
+    if (s.agentPct > 100) { toast('Доля агента не может быть больше 100%', '', 'bad'); return; }
+    const changed = []; const walk = (a, b, pre) => Object.keys(a).forEach(k => typeof a[k] === 'object' ? walk(a[k], b[k], pre + k + '.') : a[k] !== b[k] && changed.push(`${pre}${k}: ${b[k]} → ${a[k]}`)); walk(s, S.settings, '');
+    S.settings = s; if (changed.length) logA(ACT.MANAGER, 'Изменил настройки: ' + changed.join('; '));
+    toast(changed.length ? 'Настройки сохранены' : 'Изменений нет', changed.join('\n'), 'good'); commit();
+  },
+  defaultSettings: () => { S.settings = JSON.parse(JSON.stringify(DEFAULTS)); logA(ACT.MANAGER, 'Вернул настройки из презентации'); toast('Значения из презентации восстановлены', '', 'good'); commit(); },
+  // смена
+  shTab: el => { VIEW.shiftTab = el.dataset.v; if (el.dataset.v !== 'chats') VIEW.chat = null; render(); },
+  shFind: () => { findCode(val('codein') || ''); render(); },
+  shPick: el => { VIEW.shiftTab = 'check'; findCode(el.dataset.v); render(); },
+  shClear: () => { VIEW.shiftRes = null; VIEW.shiftCode = ''; render(); document.getElementById('codein')?.focus(); },
+  shScan: () => {
+    const pool = [...S.visits.filter(v => vStatus(v) === 'expected').map(v => v.code), ...S.tickets.filter(t => tStatus(t) === 'issued').map(t => t.code)];
+    modal('Сканирование QR', '<div class="scan"><i></i></div><p class="small muted" style="text-align:center">Наведите камеру на QR-код гостя</p>', [{ label: 'Отмена', a: 'close' }]);
+    setTimeout(() => { if (!document.querySelector('.scan')) return; closeModal(); if (!pool.length) { toast('Нет активных кодов для демо', '', 'bad'); return; } VIEW.shiftTab = 'check'; findCode(pool[Math.floor(Math.random() * pool.length)]); render(); }, 1300);
+  },
+  shRedeem: el => { redeemTicket(el.dataset.id, ACT.SHIFT); VIEW.shiftRes = { kind: 'ticket', id: el.dataset.id, done: true }; commit(); },
+  chatOpen: el => { VIEW.chat = el.dataset.v; S.chats.find(c => c.pid === VIEW.chat).unread = 0; commit(); scrollChat(); },
+  chatBack: () => { VIEW.chat = null; render(); },
+  chatSend: () => sendChat(val('chatin')),
+  chatQuick: el => sendChat(el.dataset.v === 'Условия входа и меню' ? 'Условия входа и меню:\n• Вход для гостей по коду партнёра — по общим условиям клуба\n• Меню и цены — в канале, раздел «Меню и цены»\n• Начало программы — 22:00, новое шоу — 00:30' : el.dataset.v),
+};
+function scrollChat() { const b = document.getElementById('shiftbody'); if (b) b.scrollTop = b.scrollHeight; }
+function sendChat(text) {
+  text = (text || '').trim(); if (!text) return;
+  const c = S.chats.find(x => x.pid === VIEW.chat), pid = c.pid; c.msgs.push({ from: 'a', text, ts: now() }); commit(); scrollChat();
+  document.getElementById('chatin')?.focus();
+  if (/подтвержд|места есть/i.test(text)) setTimeout(() => { c.msgs.push({ from: 'p', text: 'Отлично, спасибо! Скоро будем 👍', ts: now() }); if (VIEW.chat !== pid) c.unread++; commit(); if (VIEW.chat === pid) scrollChat(); }, 1600);
+}
+
+/* ============ События ============ */
+document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && A[el.dataset.a]) A[el.dataset.a](el, e); });
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.in; if (!k || el.tagName === 'SELECT') return;
+  if (k === 'search') { VIEW.q[el.dataset.k] = el.value; render(); }
+  else if (k === 'fCheck') { FORM.items[+el.dataset.i].check = el.value.replace(/[^\d]/g, ''); render(); }
+  else if (k === 'shCode') { const raw = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); VIEW.shiftCode = raw.length > 4 ? raw.slice(0, 4) + '-' + raw.slice(4) : raw; render(); const c = document.getElementById('codein'); c.setSelectionRange(c.value.length, c.value.length); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset.in; if (!k || el.tagName !== 'SELECT') return;
+  if (k === 'agentMonth') VIEW.agentMonth[el.dataset.id] = el.value;
+  if (k === 'outboxTo') VIEW.outboxTo = el.value;
+  render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (document.getElementById('modal').innerHTML) closeModal(); else if (VIEW.drawer) { VIEW.drawer = null; renderDrawer(); } }
+  if (e.key === 'Enter' && e.target.id === 'codein') A.shFind();
+  if (e.key === 'Enter' && e.target.id === 'chatin') A.chatSend();
+});
+const tip = document.getElementById('tip');
+document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (!el) { tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; });
+document.addEventListener('mousemove', e => { if (tip.style.display === 'block') { tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8) + 'px'; } });
+
+/* ============ Старт ============ */
+if (!load()) seed();
+if (matchMedia('(max-width: 900px)').matches) VIEW.mode = 'shift';
+const hash = location.hash.slice(1); if (hash === 'shift') VIEW.mode = 'shift'; else if (PAGES[hash]) { VIEW.mode = 'manager'; VIEW.page = hash; }
+render();
+</script>
+</body>
+</html>
